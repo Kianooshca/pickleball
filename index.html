@@ -1,0 +1,1037 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Learn pickleball by playing</title>
+<meta name="claude:search" content="A playable 3D pickleball game on a sunlit outdoor court with lighting, shadows and animated players, seen from a broadcast camera behind you, against a coach character who explains the rules as each point unfolds. Play the coach or a friend live with a 5-character game code, each under your own name. You move, choose drives or dinks, and learn the serve, the two-bounce rule, the kitchen, faults and side-out scoring as they happen. Blue acrylic court, chain-link fence, trees, yellow ball, with a rules deck that fills in as you learn. A sports tutorial game, like a playable rulebook.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111418);--ink:light-dark(#14171c,#eef1f5);--mut:light-dark(#566070,#9ea7b5);--line:light-dark(#e1e5ec,#2a303a);--band:#1c55a8;--court:#3b84e3;--ball:#e4f53b;--acc:#ff6a4d;--dark:#14171c}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:'Barlow Condensed',Barlow,sans-serif;line-height:1.05;margin:0}
+button{font:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--ball);outline-offset:2px}
+.in{max-width:1240px;margin:auto;padding-inline:16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{padding:22px 0 18px}
+header h1{font-size:clamp(32px,5vw,50px)}
+header p{margin:6px 0 0;color:var(--mut);max-width:62ch}
+</style>
+<header class="in">
+  <h1>Learn pickleball by playing</h1>
+  <p>Play singles against Coach Pip. Every serve, bounce and fault comes with the rule behind it, and your rules deck fills in as you go.</p>
+</header>
+
+<style>
+.band{background:var(--band);color:#fff;padding:20px 0 32px}
+.game{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,340px);gap:28px;align-items:start}
+@media(max-width:900px){.game{grid-template-columns:minmax(0,1fr)}}
+.left{display:grid;gap:10px;justify-items:center}
+.board{width:100%;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;background:rgba(0,0,0,.2);border-radius:14px;padding:8px 14px}
+.pl{display:flex;align-items:center;gap:10px}
+.pl.ai{justify-content:flex-end}
+.pt{font:700 44px/1 'Barlow Condensed',sans-serif}
+.nm{font-weight:600}
+.sv{width:12px;height:12px;border-radius:50%;background:var(--ball);visibility:hidden}
+.sv.on{visibility:visible}
+.mid{text-align:center;display:grid}
+.mid b{font:700 22px/1.1 'Barlow Condensed',sans-serif}
+.mid small{font-size:13px;opacity:.85}
+.chip{font-size:14px;font-weight:600;background:var(--ball);color:var(--dark);border-radius:99px;padding:4px 12px}
+.coach{width:100%;display:flex;gap:12px;align-items:center;background:#fff;color:var(--dark);border-radius:14px;padding:10px 14px;min-height:72px}
+.coach p{margin:0;font-size:17px;line-height:1.4}
+.coach .tx{flex:1;display:grid;gap:6px}
+.coach .rb{height:4px;border-radius:9px;background:#e6e9ee;overflow:hidden}.coach .rb i{display:block;height:100%;width:0;background:var(--acc)}
+.coach.new{animation:cpop .5s}@keyframes cpop{0%{box-shadow:0 0 0 4px var(--ball)}100%{box-shadow:0 0 0 0 transparent}}
+.coach svg{flex:none}
+.wrap{position:relative;width:100%}
+canvas{display:block;border-radius:12px;touch-action:none;width:100%}
+.tag{position:absolute;left:0;top:0;display:none;pointer-events:none;font:600 13px Barlow,sans-serif;background:rgba(20,23,28,.72);color:#fff;border-radius:99px;padding:2px 10px;white-space:nowrap}
+.t-hint{background:var(--ball);color:var(--dark)}.t-hint.out{background:var(--acc);color:#fff}
+.t-pause{left:50%;top:50%;transform:translate(-50%,-50%);font-size:16px;padding:6px 14px}
+.ov{z-index:2;position:absolute;inset:0;display:none;place-items:center;padding:14px;background:rgba(8,20,44,.42);border-radius:12px}
+.ov.show{display:grid}
+.card{background:var(--bg);color:var(--ink);border-radius:16px;padding:20px;max-width:350px;width:100%;box-shadow:0 18px 40px rgba(0,0,0,.35)}
+.card h3{font-size:32px;margin-bottom:6px}
+.card p{margin:0 0 10px}
+.card ul{margin:0 0 14px;padding-left:18px}
+.card li{margin-bottom:4px}
+.rc{border-left:4px solid var(--acc);padding:6px 0 6px 12px;margin:0 0 10px}
+.rc b{display:block}
+.rc span{color:var(--mut);font-size:15px}
+.sm{font-size:15px;color:var(--mut)}
+.callx b{font:700 26px 'Barlow Condensed',sans-serif}
+.go{width:100%;min-height:48px;border:0;border-radius:12px;background:var(--acc);color:#fff;font-weight:600;font-size:17px}
+.fl{display:grid;gap:4px;font-size:15px;font-weight:600;margin:0 0 10px}
+.fl input{font:16px Barlow,sans-serif;min-height:44px;border:2px solid var(--line);border-radius:10px;padding:0 12px;background:var(--bg);color:var(--ink)}
+.fl input:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
+.code{font:700 44px/1 'Barlow Condensed',sans-serif;margin:4px 0 10px}
+.go+.go{margin-top:8px;background:transparent;color:var(--ink);border:2px solid var(--line)}
+.ctrl{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.shot.lb{background:var(--acc);color:#fff}
+.left.full{position:fixed;inset:0;z-index:50;background:var(--band);padding:10px 14px;display:flex;flex-direction:column;align-items:stretch;gap:8px;overflow:hidden}
+.left.full .wrap{flex:1;min-height:0;width:100%!important}
+.left.full canvas{position:absolute;inset:0;width:100%;height:100%!important}
+.left.full .board{padding:4px 12px}.left.full .pt{font-size:34px}
+.left.full .coach{min-height:0;padding:8px 12px}
+.left.full .chip{align-self:center}
+.left.full .shot{min-height:50px;font-size:22px}.left.full .shot small{display:none}
+@media(max-width:600px){.shot small{display:none}}
+.shot{min-height:66px;border:0;border-radius:14px;font:700 26px/1 'Barlow Condensed',sans-serif;color:var(--dark);background:var(--ball)}
+.shot.dk{background:#fff}
+.shot small{display:block;font:500 13px/1.3 Barlow,sans-serif;margin-top:4px}
+.shot:active{transform:scale(.98)}
+.opts{width:100%;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.seg{display:flex;background:rgba(0,0,0,.22);border-radius:12px;padding:3px}
+.seg button,.tg{min-height:44px;padding:0 14px;border:0;border-radius:10px;background:transparent;color:#fff;font-weight:600}
+.seg button[aria-pressed=true]{background:#fff;color:var(--dark)}
+.tg{background:rgba(0,0,0,.22)}
+.opts .sp{flex:1}
+</style>
+<section class="band">
+<div class="in game">
+  <div class="left" id="left">
+    <div class="board">
+      <div class="pl you"><span class="sv" id="sv-you"></span><span class="nm" id="nm-you">You</span><span class="pt" id="ps-you">0</span></div>
+      <div class="mid"><b id="call">0–0</b><small id="srv">You serve</small></div>
+      <div class="pl ai"><span class="pt" id="ps-ai">0</span><span class="nm" id="nm-ai">Coach</span><span class="sv" id="sv-ai"></span></div>
+    </div>
+    <span class="chip" id="chip">Serve: crosscourt, past the kitchen</span>
+    <div class="coach">
+      <svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="22" fill="#e4f53b"/><circle cx="22" cy="25" r="11" fill="#f0c7a0"/><path d="M10 21a12 10 0 0 1 24 0z" fill="#14171c"/><rect x="20" y="17" width="18" height="4" rx="2" fill="#14171c"/><circle cx="18" cy="26" r="1.6" fill="#14171c"/><circle cx="26" cy="26" r="1.6" fill="#14171c"/><path d="M18 30q4 3 8 0" stroke="#14171c" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>
+      <div class="tx"><p id="say" aria-live="polite">Hi, I'm Coach Pip. Press Start and we'll learn the game one point at a time.</p><div class="rb"><i id="sayBar"></i></div></div>
+    </div>
+    <div class="wrap" id="wrap"><canvas id="cv" aria-label="Pickleball court"></canvas><div class="ov" id="ov"></div></div>
+    <div class="ctrl">
+      <button class="shot" id="bDrive">Drive<small>Fast · left click, Space or J</small></button>
+      <button class="shot dk" id="bDink">Dink<small>Soft, into the kitchen · right click or K</small></button>
+      <button class="shot lb" id="bLob">Lob<small>High and deep · middle click, Shift+click or L</small></button>
+    </div>
+    <div class="opts">
+      <div class="seg" role="group" aria-label="Mode">
+        <button id="mLesson" aria-pressed="true">Lesson</button>
+        <button id="mMatch" aria-pressed="false">Match</button>
+      </div>
+      <span class="sp"></span>
+      <button class="tg" id="bFull">Full screen</button>
+      <button class="tg" id="bMusic" aria-pressed="true">Music on</button>
+      <button class="tg" id="bSound" aria-pressed="true">Sound on</button>
+      <button class="tg" id="bPause">Pause</button>
+      <button class="tg" id="bLeave" hidden>Leave game</button>
+    </div>
+  </div>
+
+<style>
+.rules{background:rgba(255,255,255,.08);border-radius:18px;padding:18px}
+.rules h2{font-size:34px}
+.prog{display:flex;align-items:center;gap:12px;margin:10px 0 14px}
+.bar{flex:1;height:10px;border-radius:99px;background:rgba(0,0,0,.25);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--ball);transition:width .4s}
+.rules ol{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.rules li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;padding:10px 12px;border-radius:12px;background:rgba(0,0,0,.14)}
+.rules li b{display:block;font-weight:600}
+.rules li p{margin:2px 0 0;font-size:15px;line-height:1.45;opacity:.9}
+.rules li.off{opacity:.62}
+.rules li.new{animation:pop .9s}
+@keyframes pop{0%{background:var(--ball);color:var(--dark)}100%{background:rgba(0,0,0,.14)}}
+.dot{width:18px;height:18px;border-radius:50%;border:2px solid rgba(255,255,255,.7);margin-top:3px}
+.on .dot{background:var(--ball);border-color:var(--ball)}
+.rv{margin-top:12px;min-height:44px;border:2px solid rgba(255,255,255,.4);border-radius:12px;background:transparent;color:#fff;padding:0 14px;font-weight:600}
+</style>
+  <aside class="rules">
+    <h2>Your rules deck</h2>
+    <div class="prog"><div class="bar"><i id="pbar"></i></div><span id="pnum">0 of 12</span></div>
+    <ol id="rlist"></ol>
+    <button class="rv" id="bReveal">Show all rules</button>
+  </aside>
+</div>
+</section>
+
+<style>
+.how{padding:30px 0 40px}
+.how h2{font-size:34px;margin-bottom:14px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:22px}
+.cols h3{font-size:22px;margin-bottom:6px}
+.cols p,.cols ul{margin:0;color:var(--mut)}
+.cols ul{padding-left:18px}
+kbd{font:600 14px Barlow,sans-serif;border:1px solid var(--line);border-bottom-width:3px;border-radius:6px;padding:0 6px;color:var(--ink)}
+</style>
+<section class="how in">
+  <h2>How to play</h2>
+  <div class="cols">
+    <div><h3>Move</h3><ul><li>Mouse: your player follows the pointer.</li><li>Touch: tap or drag on the court.</li><li>Keys: <kbd>←</kbd><kbd>↑</kbd><kbd>→</kbd><kbd>↓</kbd> or <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>.</li></ul></div>
+    <div><h3>Aim</h3><ul><li>Point at your opponent’s side of the court. A white target ring shows where your shot is headed.</li><li>Point at your own side to move there (in Lesson mode your player moves for you).</li><li>Aiming near the lines is risky: shots can drift out.</li></ul></div>
+    <div><h3>Hit</h3><ul><li>Left click: Drive. Right click: Dink. Middle click or Shift+click: Lob, a high ball over your opponent’s head.</li><li>With a mouse: left click to Drive, right click to Dink, just before the ball reaches you. The paddle stays ready for a moment.</li><li>Keys: <kbd>Space</kbd> or <kbd>J</kbd> Drive, <kbd>K</kbd> Dink, <kbd>L</kbd> Lob, <kbd>F</kbd> full screen. On touch, tap the far court to aim and use the buttons.</li><li>On your serve, Drive serves deep. A Dink serve lands short, so try it once to see why that's a fault.</li><li><kbd>P</kbd> pauses.</li></ul></div>
+    <div><h3>Lesson or match</h3><p>Lesson mode is the easy way in: your player runs to the ball by itself, so you only click to hit. The ball is slower, its landing spot is marked, and the coach hits toward you and stops an illegal volley before it happens. Move yourself any time to take over. Match mode plays at full speed and calls every fault.</p></div>
+  </div>
+</section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const W=6.1,L=13.41,NET=L/2,K=2.134,NH=0.86,MX=1.6,MY=2.0,G=9.8,R=0.037,KA=NET-K,KY=NET+K,AIS=3.4,REACH=0.95;
+const $=i=>document.getElementById(i);
+const cv=$('cv'),wrap=$('wrap'),ov=$('ov');
+const RULES=[
+ {id:'serve',t:'Serve underhand, crosscourt',d:'Swing upward and make contact below the waist, from behind the baseline. The serve must land in the diagonal service box.'},
+ {id:'side',t:'Even right, odd left',d:'In singles, serve from the right when your own score is even and from the left when it is odd.'},
+ {id:'kserve',t:'Serves must clear the kitchen',d:'A serve that lands in the kitchen, or on the kitchen line, is a fault.'},
+ {id:'two',t:'Two-bounce rule',d:'The serve must bounce before it is returned, and the return must bounce before the third shot. After that, volleys are allowed.'},
+ {id:'kitchen',t:'No volleys in the kitchen',d:'The kitchen is the 7 ft zone on each side of the net. You can’t volley while standing in it or on its line. A ball that has bounced can be played from anywhere.'},
+ {id:'lines',t:'Lines are in',d:'A ball that touches a sideline or baseline is in. The kitchen line only counts against a serve.'},
+ {id:'out',t:'Out or into the net loses the rally',d:'A shot that lands outside the court or doesn’t clear the net is a fault. Let balls that are flying long go past you.'},
+ {id:'bounce',t:'One bounce at most',d:'Return the ball before it bounces twice on your side.'},
+ {id:'score',t:'Only the server scores',d:'Win a rally while serving and you score a point. Win while receiving and it’s a side out: no point, but the serve comes to you.'},
+ {id:'call',t:'Call the server’s score first',d:'In singles the call is the server’s score, then the receiver’s. At 3–5, the server has 3.'},
+ {id:'win',t:'Games go to 11, win by 2',d:'The first player to 11 points with at least a 2-point lead wins.'},
+ {id:'drop',t:'Strategy: the third-shot drop',d:'The serving side often hits shot three softly into the kitchen. It buys time to move up to the net.'},
+];
+const byId=Object.fromEntries(RULES.map(r=>[r.id,r]));
+let mode='lesson',sound=true,paused=false,reveal=false,mp=null,roomNS,myName='';
+const names={you:'You',ai:'Coach Pip'};
+const isGuest=()=>!!mp&&mp.role==='guest';
+const nm=w=>mp?names[w]:(w==='you'?'You':'Coach');
+const pos=w=>mp?names[w]+'’s':(w==='you'?'Your':'Coach’s');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clean=s=>String(s==null?'':s).replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g,'').trim().slice(0,16);
+const num=(v,d=0)=>typeof v==='number'&&isFinite(v)?v:d;
+const st={slow:0,phase:'intro',server:'you',sc:{you:0,ai:0},shot:0,last:null,b:0,serveX:0,learned:new Set(),said:new Set(),timer:0,auto:0,points:0};
+const ball={x:0,y:0,z:0,vx:0,vy:0,vz:0,live:false};
+const you={x:W*.72,y:L+.35,tx:null,ty:null,sw:0,arm:0,kind:'drive',aim:null};
+const ai={x:W*.28,y:-.35,sw:0,arm:0,kind:'drive',aim:null};
+const keys={};
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const gauss=()=>(Math.random()+Math.random()+Math.random()-1.5)*1.15;
+const other=w=>w==='you'?'ai':'you';
+const reach=()=>mode==='lesson'?1.3:REACH;
+let manualT=-9;
+const pace=()=>(mode==='lesson'?.62:.92)*(st.slow>0?.5:1);
+const isOut=p=>p.x<-R||p.x>W+R||p.y<-R||p.y>L+R;
+
+/* ---------- rules deck ---------- */
+function renderRules(newId){
+  $('rlist').innerHTML=RULES.map(r=>{const on=st.learned.has(r.id);return `<li class="${on?'on':'off'}${r.id===newId?' new':''}"><span class="dot"></span><div><b>${r.t}</b>${on||reveal?`<p>${r.d}</p>`:'<p>Play to unlock</p>'}</div></li>`}).join('');
+  $('pnum').textContent=`${st.learned.size} of ${RULES.length}`;
+  $('pbar').style.width=(st.learned.size/RULES.length*100)+'%';
+}
+function learn(id){if(!id||st.learned.has(id))return;st.learned.add(id);renderRules(id);sfx.ding();if(st.phase==='rally'&&mode==='lesson')st.slow=2.4}
+const msgQ=[];let msgUntil=0,msgLen=1,msgCur='';
+const readMs=t=>(2400+t.length*58)*(mode==='lesson'?1.25:1);
+function showMsg(t){msgCur=t;$('say').textContent=t;msgLen=readMs(t);msgUntil=performance.now()+msgLen;const c=$('say').closest('.coach');c.classList.remove('new');void c.offsetWidth;c.classList.add('new')}
+function say(t,id,now){learn(id);if(!t)return;if(now){msgQ.length=0;showMsg(t);return}if(t===msgCur||msgQ.includes(t))return;msgQ.push(t);if(msgQ.length>3)msgQ.shift();pumpMsg()}
+function pumpMsg(){const n=performance.now();if(msgQ.length&&n>=msgUntil)showMsg(msgQ.shift());$('sayBar').style.width=Math.max(0,Math.min(100,(msgUntil-n)/msgLen*100))+'%'}
+function sayOnce(k,t,id){if(st.said.has(k))return false;st.said.add(k);say(t,id);return true}
+
+/* ---------- sound and music (generated live) ---------- */
+let ac=null,sfxBus,musBus,noiseBuf,music=true,mNext=0,mStep=0;
+function audio(){
+  if(ac){if(ac.state==='suspended')ac.resume().catch(()=>{});return ac}
+  try{
+    ac=new(window.AudioContext||window.webkitAudioContext)();
+    const comp=ac.createDynamicsCompressor();comp.connect(ac.destination);
+    sfxBus=ac.createGain();sfxBus.gain.value=sound?1:0;sfxBus.connect(comp);
+    musBus=ac.createGain();musBus.gain.value=music?.2:0;const warm=ac.createBiquadFilter();warm.type='lowpass';warm.frequency.value=5200;musBus.connect(warm).connect(comp);
+    noiseBuf=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+    // outdoor ambience: soft wind that breathes
+    const w=ac.createBufferSource();w.buffer=noiseBuf;w.loop=true;const wf=ac.createBiquadFilter();wf.type='lowpass';wf.frequency.value=340;const wg=ac.createGain();wg.gain.value=.03;
+    const lfo=ac.createOscillator(),lg=ac.createGain();lfo.frequency.value=.07;lg.gain.value=.022;lfo.connect(lg).connect(wg.gain);w.connect(wf).connect(wg).connect(sfxBus);w.start();lfo.start();
+    mNext=ac.currentTime+.1;setInterval(audioTick,60);
+  }catch(e){ac=null}
+  return ac;
+}
+function nz(t,dur,o){const s=ac.createBufferSource();s.buffer=noiseBuf;const f=ac.createBiquadFilter();f.type=o.type||'bandpass';f.frequency.setValueAtTime(o.f||1000,t);if(o.f2)f.frequency.exponentialRampToValueAtTime(o.f2,t+dur);f.Q.value=o.q||1;const g=ac.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(o.v||.2,t+(o.a||.002));g.gain.exponentialRampToValueAtTime(.0004,t+dur);s.connect(f).connect(g).connect(o.dest||sfxBus);s.start(t,Math.random()*1.5);s.stop(t+dur+.05)}
+function tn(t,dur,o){const s=ac.createOscillator();s.type=o.type||'sine';s.frequency.setValueAtTime(o.f||440,t);if(o.f2)s.frequency.exponentialRampToValueAtTime(o.f2,t+dur);const g=ac.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(o.v||.2,t+(o.a||.003));g.gain.exponentialRampToValueAtTime(.0004,t+dur);s.connect(g).connect(o.dest||sfxBus);s.start(t);s.stop(t+dur+.05)}
+const on=()=>sound&&audio();
+const sfx={
+  hit(k){if(!on())return;const t=ac.currentTime,v=k==='dink'?.45:k==='lob'?.7:1;
+    nz(t,.035,{f:k==='dink'?1500:2100,q:2.4,v:.55*v});tn(t,.065,{f:k==='dink'?950:1250,f2:620,type:'triangle',v:.3*v});tn(t,.05,{f:360,f2:210,v:.2*v})},
+  bounce(s=1){if(!on())return;const t=ac.currentTime;nz(t,.05,{f:820,q:1.2,v:.2*s});tn(t,.08,{f:200,f2:105,v:.2*s})},
+  net(){if(!on())return;const t=ac.currentTime;nz(t,.42,{type:'lowpass',f:1600,f2:350,q:.6,v:.26});nz(t+.05,.25,{f:600,q:.5,v:.1});tn(t,.14,{f:95,f2:55,v:.16})},
+  step(a,me){if(!on())return;nz(ac.currentTime,.04,{type:'lowpass',f:380,v:.05*a*(me?1:.45)})},
+  squeak(me){if(!on())return;const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain(),l=ac.createOscillator(),lg=ac.createGain();
+    o.frequency.setValueAtTime(2500+Math.random()*600,t);o.frequency.linearRampToValueAtTime(3300+Math.random()*500,t+.09);l.frequency.value=36;lg.gain.value=240;l.connect(lg).connect(o.frequency);
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.03*(me?1:.45),t+.012);g.gain.exponentialRampToValueAtTime(.0004,t+.12);o.connect(g).connect(sfxBus);o.start(t);l.start(t);o.stop(t+.14);l.stop(t+.14)},
+  claps(){if(!on())return;const t=ac.currentTime;for(let i=0;i<22;i++)nz(t+Math.random()*1.4,.03,{f:1500+Math.random()*1200,q:.9,v:.05+Math.random()*.07})},
+  chime(up){if(!on())return;const t=ac.currentTime;(up?[659,988]:[523,392]).forEach((f,i)=>{tn(t+i*.13,.55,{f,v:.1});tn(t+i*.13,.35,{f:f*2,v:.03})})},
+  ding(){if(!on())return;const t=ac.currentTime;tn(t,.7,{f:1318,v:.06});tn(t,.7,{f:1976,v:.035})},
+};
+// background music: a light, sunny loop (C maj7, A m7, F maj7, G7)
+const CH=[[48,52,55,59],[45,48,52,55],[41,45,48,52],[43,47,50,53]],mf=n=>440*Math.pow(2,(n-69)/12),E8=60/94/2;
+function pad(f,t,d){[-7,7].forEach(c=>{const o=ac.createOscillator();o.type='sawtooth';o.frequency.value=f;o.detune.value=c;const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=950;const g=ac.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.028,t+.5);g.gain.setValueAtTime(.028,t+d-.4);g.gain.linearRampToValueAtTime(0,t+d);o.connect(lp).connect(g).connect(musBus);o.start(t);o.stop(t+d+.05)})}
+function musicStep(s,t){
+  const bar=Math.floor(s/8)%4,c=CH[bar],b=s%8,D={dest:musBus};
+  if(b===0)c.forEach(n=>pad(mf(n+12),t,E8*8));
+  if(b===0||b===4){const o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(115,t);o.frequency.exponentialRampToValueAtTime(42,t+.13);g.gain.setValueAtTime(.34,t);g.gain.exponentialRampToValueAtTime(.001,t+.22);o.connect(g).connect(musBus);o.start(t);o.stop(t+.25)}
+  if([0,3,4,6].includes(b))tn(t,E8*1.5,{f:mf(c[0]-12+(b===6?7:0)),v:.2,...D});
+  const arp=[0,1,2,3,2,1,3,2][b],n=c[arp]+24+(Math.floor(s/32)%2&&b>4?12:0);tn(t,.3,{f:mf(n),type:'triangle',v:.065,...D});
+  if(b%2)nz(t,.03,{type:'highpass',f:7500,v:.04,...D});
+  if(b===2||b===6)nz(t,.09,{f:1900,q:.7,v:.06,...D});
+}
+function audioTick(){
+  if(!ac)return;
+  while(mNext<ac.currentTime+.3){if(mNext<ac.currentTime)mNext=ac.currentTime+.05;if(music)musicStep(mStep,mNext);mNext+=E8;mStep=(mStep+1)%64}
+  if(sound&&Math.random()<.006){const t=ac.currentTime;for(let i=0;i<3+Math.floor(Math.random()*3);i++)tn(t+i*.11,.08,{f:2900+Math.random()*1300,f2:4200+Math.random()*900,v:.012})}
+}
+
+/* ---------- scoreboard ---------- */
+function serverX(w){const even=st.sc[w]%2===0;return w==='you'?(even?W*.72:W*.28):(even?W*.28:W*.72)}
+function board(){
+  $('ps-you').textContent=st.sc.you;$('ps-ai').textContent=st.sc.ai;
+  $('sv-you').classList.toggle('on',st.server==='you');$('sv-ai').classList.toggle('on',st.server==='ai');
+  const sv=st.server,even=st.sc[sv]%2===0;
+  $('call').textContent=`${st.sc[sv]}–${st.sc[other(sv)]}`;
+  $('srv').textContent=`${!mp&&sv==='you'?'You serve':nm(sv)+' serves'} from the ${even?'right':'left'}`;
+  $('nm-you').textContent=mp?names.you:'You';$('nm-ai').textContent=mp?names.ai:'Coach';
+}
+let chipT='';
+function chip(){
+  let t='Serve: crosscourt, past the kitchen';
+  if(st.phase==='rally'){const n=st.shot+1;t=n<=3?`Shot ${n}: let it bounce first`:'Volleys allowed, but not from the kitchen'}
+  else if(st.phase==='dead')t='Point over';else if(st.phase==='over')t='Game over';else if(st.phase==='intro')t='Ready when you are';
+  if(t!==chipT){chipT=t;$('chip').textContent=t}
+}
+
+/* ---------- flow ---------- */
+function setupServe(){
+  st.phase='serve';st.shot=0;st.b=0;st.last=null;ball.live=false;ov.classList.remove('show');if(mp)mp.card=null;
+  const sv=st.server,x=serverX(sv),even=st.sc[sv]%2===0,side=even?'right':'left';
+  if(sv==='you'){you.x=x;you.y=L+.35;ai.x=W-x;ai.y=-.3}else{ai.x=x;ai.y=-.35;you.x=W-x;you.y=L+.3}
+  you.tx=null;you.arm=0;holdBall();board();
+  const gp=(st.sc.you>=10||st.sc.ai>=10)?' Game point territory: first to 11, but you must win by 2.':'';
+  if(mp)say(`${nm(sv)} serves from the ${side}: ${pos(sv)} score is ${st.sc[sv]}, which is ${even?'even':'odd'}. ${nm(other(sv))}, let the serve bounce before you hit it.${gp}`,st.points?null:'serve',true);
+  else if(sv==='you')say(`Your serve. Your score is ${st.sc.you}, which is ${even?'even':'odd'}, so you serve from the ${side}. Point at the highlighted box to aim, then click to serve.${gp}`,st.points?null:'serve',true);
+  else{say(`Coach serves from the ${side} (score ${st.sc.ai} is ${even?'even':'odd'}). Let the serve bounce before you hit it.${gp}`,st.points?null:'serve',true);st.timer=1.6}
+  if(!even)learn('side');
+  if(gp)learn('win');
+}
+function holdBall(){const p=st.server==='you'?you:ai,d=st.server==='you'?-1:1;ball.x=p.x+(st.server==='you'?.3:-.3);ball.y=p.y+d*.25;ball.z=.7;ball.vx=ball.vy=ball.vz=0}
+function start(){if(st.phase!=='intro')return;ov.classList.remove('show');st.server='you';setupServe()}
+function newGame(){st.sc={you:0,ai:0};st.server=Math.random()<.5?'you':'ai';st.points=0;setupServe()}
+
+function launch(tx,ty,T,net){
+  const x0=ball.x,y0=ball.y,z0=Math.max(.3,ball.z);ball.z=z0;let vx,vy,vz;
+  for(let i=0;i<30;i++){vx=(tx-x0)/T;vy=(ty-y0)/T;vz=(.5*G*T*T-z0)/T;const tn=(NET-y0)/vy,zn=z0+vz*tn-.5*G*tn*tn;if(net||zn>NH+.14)break;T+=.05}
+  if(net){const tn=(NET-y0)/vy;vz=(NH*.45-z0+.5*G*tn*tn)/tn}
+  Object.assign(ball,{vx,vy,vz,live:true});
+}
+function doServe(who,kind){
+  st.serveX=ball.x;let err=null;
+  if(who==='ai'&&!mp){const r=Math.random();if(r<.05)kind='dink';else if(r<.09)err='long'}
+  let tx=ball.x>W/2?rnd(.6,W/2-.45):rnd(W/2+.45,W-.6);
+  const d=kind==='dink'?rnd(KA+.3,NET-.5):err==='long'?-rnd(.3,.8):kind==='lob'?rnd(.5,1.4):rnd(.7,2.5);
+  let ty=who==='you'?d:L-d;
+  const am=(who==='you'||mp)?(who==='you'?you.aim:ai.aim):null;
+  if(am&&(who==='you'?am.y<NET:am.y>NET)){
+    if(kind==='dink')tx=am.x;
+    else{let ax=am.x,ay=am.y;if(mode==='lesson'){const lo=ball.x>W/2?.3:W/2+.3,hi=ball.x>W/2?W/2-.3:W-.3;ax=clamp(ax,lo,hi);ay=who==='you'?clamp(ay,.3,KA-.35):clamp(ay,KY+.35,L-.3)}tx=ax;ty=ay}
+  }
+  if(who==='you'||mp){tx+=gauss()*.12;ty+=gauss()*.15}
+  const dist=Math.hypot(tx-ball.x,ty-ball.y);
+  st.shot=1;st.last=who;st.b=0;st.phase='rally';
+  launch(tx,ty,kind==='lob'?1.15+dist*.05:.5+dist*.05,false);
+  (who==='you'?you:ai).sw=.25;sfx.hit(kind);
+  if((who==='you'||mp)&&kind==='dink')say('A soft serve. Watch where it lands.');
+}
+function hit(who,kind,err,spread){
+  const opp=who==='you'?ai:you;
+  let tx=opp.x<W/2?rnd(W*.56,W-.5):rnd(.5,W*.44),ty;
+  if(kind==='drive'){const d=rnd(.9,2.6);ty=who==='you'?d:L-d}else if(kind==='lob'){const d=rnd(.6,2);ty=who==='you'?d:L-d}else{const d=rnd(.5,1.7);ty=who==='you'?NET-d:NET+d;tx=clamp(tx,.7,W-.7)}
+  const am=(who==='you'||mp)?(who==='you'?you.aim:ai.aim):null;
+  if(am&&!err&&(who==='you'?am.y<NET:am.y>NET)){
+    let ax=am.x,ay=am.y;
+    if(kind==='dink'){ay=who==='you'?clamp(ay,KA+.25,NET-.35):clamp(ay,NET+.35,KY-.25);ax=clamp(ax,.3,W-.3)}
+    else if(kind==='lob'){ay=who==='you'?clamp(ay,.4,3):clamp(ay,L-3,L-.4)}
+    if(mode==='lesson'){ax=clamp(ax,.25,W-.25);ay=who==='you'?clamp(ay,.25,NET-.3):clamp(ay,NET+.3,L-.25)}
+    tx=ax;ty=ay;
+  }
+  if(!mp&&who==='ai'&&mode==='lesson'&&kind==='drive'){tx=clamp(you.x+rnd(-1.1,1.1),.5,W-.5);const d=rnd(1.6,3.4);ty=L-d}
+  tx+=gauss()*spread;ty+=gauss()*spread*1.2;
+  if(err==='out'){if(Math.random()<.5)ty=who==='you'?-rnd(.25,.9):L+rnd(.25,.9);else tx=tx<W/2?-rnd(.2,.7):W+rnd(.2,.7)}
+  const dist=Math.hypot(tx-ball.x,ty-ball.y),T=kind==='drive'?.42+dist*.045:kind==='lob'?1.35+dist*.055:.62+dist*.05;
+  st.shot++;st.last=who;st.b=0;
+  launch(tx,ty,T,err==='net');
+  (who==='you'?you:ai).sw=.25;sfx.hit(kind);
+  const sv=st.server;
+  if(mp){
+    if(st.shot===2)say(`Good return by ${nm(who)}. ${nm(other(who))}, let it bounce: that’s the second bounce of the two-bounce rule. A Dink makes a good third shot.`);
+    else if(st.shot===3){if(kind==='dink')say(`${nm(who)} hit a third-shot drop: a soft ball into the kitchen that buys time to move up.`,'drop');else sayOnce('vol','That’s shot three. Both required bounces are done, so volleys are legal from here on. Just never from inside the kitchen.','two')}
+  }
+  else if(st.shot===2&&who==='you')sayOnce('up','Good return. Now move up toward the kitchen line. Coach has to let your return bounce, so you have time.');
+  else if(st.shot===2&&who==='ai'&&sv==='you')say('Coach returned it. Let it bounce: that’s the second bounce of the two-bounce rule. Then try a Dink for your third shot.');
+  else if(st.shot===3){
+    if(kind==='dink')say(who==='ai'?'That was a third-shot drop: a soft ball into your kitchen so I can move up to the net.':'Nice third-shot drop. A soft ball into the kitchen buys you time to move up.','drop');
+    else sayOnce('vol','That’s shot three. Both required bounces are done, so volleys are legal from here on. Just never from inside the kitchen.','two');
+  }
+}
+
+/* ---------- point resolution ---------- */
+function fault(loser,rule,what){
+  if(st.phase!=='rally')return;
+  ball.live=false;st.phase='dead';
+  const winner=other(loser),sv=st.server;let head,line;
+  if(winner===sv){st.sc[sv]++;head=mp?`${nm(sv)} scores`:winner==='you'?'You score':'Coach scores';line=mp?`${nm(sv)} was serving, so ${nm(sv)} gets the point.`:`${winner==='you'?'You were':'Coach was'} serving, so ${winner==='you'?'you get':'Coach gets'} the point.`}
+  else{st.server=winner;head='Side out';line=mp?`${nm(winner)} won the rally while receiving. No point, but the serve passes to ${nm(winner)}.`:`${winner==='you'?'You':'Coach'} won the rally while receiving. No point, but the serve passes to ${winner==='you'?'you':'Coach'}.`}
+  st.points++;learn(rule);learn('score');if(st.points>=2)learn('call');
+  board();if(mp||winner==='you'){sfx.claps();sfx.chime(true)}else sfx.chime(false);
+  const a=st.sc[st.server],b=st.sc[other(st.server)],w=st.sc.you>st.sc.ai?'you':'ai';
+  if(st.sc[w]>=11&&st.sc[w]-st.sc[other(w)]>=2){
+    st.phase='over';learn('win');
+    const fin=`${Math.max(st.sc.you,st.sc.ai)}–${Math.min(st.sc.you,st.sc.ai)}`;
+    say(mp?`${nm(w)} wins the game ${fin}. Good game, both of you!`:w==='you'?'Great game. You beat me fair and square.':'Good game! Want another? Every game is a few more rules learned.',null,true);
+    const c={k:'over',head:mp?`${nm(w)} wins ${fin}`:`${w==='you'?'You win':'Coach wins'} ${fin}`,sub:`${st.learned.size} of ${RULES.length} rules unlocked so far.`};
+    if(mp)mp.card={...c,q:++mp.cq};showCard(c);
+    return;
+  }
+  say(`${what} ${line}`,null,true);
+  const c={k:'pt',head,what,rule,line,call:`${a}–${b}`};
+  if(mp)mp.card={...c,q:++mp.cq};showCard(c);
+  st.auto=mode==='match'?5:0;
+}
+function showCard(c){
+  if(c.k==='pt'){const r=byId[c.rule]||byId.serve;show(`<h3>${esc(c.head)}</h3><p>${esc(c.what)}</p><div class="rc"><b>${r.t}</b><span>${r.d}</span></div><p class="sm">${esc(c.line)}</p><p class="callx">The call is now <b>${esc(c.call)}</b>, server first.</p><button class="go" data-a="next">Next point</button>`)}
+  else show(`<h3>${esc(c.head)}</h3><p>${esc(c.sub)}</p><button class="go" data-a="again">Play again</button>${!mp&&mode==='lesson'?'<button class="go" data-a="match">Play again in Match mode</button>':''}`);
+  if(mp)mp.ovKind='card';
+}
+function show(h){ov.innerHTML=`<div class="card" role="dialog" aria-live="polite">${h}</div>`;ov.classList.add('show');const b=ov.querySelector('button');b&&b.focus({preventScroll:true})}
+ov.addEventListener('click',e=>{const a=e.target.closest('button')?.dataset.a;if(!a)return;audio();
+  if(a==='next'||a==='again'){if(isGuest())mp.next++;else if(a==='next')setupServe();else newGame()}
+  if(a==='start'){readName();start()}
+  if(a==='match'){setMode('match');newGame()}
+  if(a==='friend'){readName();friendCard()}
+  if(a==='back')introCard();
+  if(a==='host')startHost();
+  if(a==='join')joinGame();
+  if(a==='copy'&&mp){try{navigator.clipboard.writeText(mp.code).then(()=>{e.target.textContent='Copied'},()=>{})}catch(err){}}
+  if(a==='cancel')leaveGame();
+});
+
+function onBounce(x,y){
+  st.b++;const side=y<NET?'ai':'you';
+  if(st.b===1){
+    const inC=x>=-R&&x<=W+R&&y>=-R&&y<=L+R;
+    if(st.shot===1){
+      const sv=st.last,half=st.serveX>W/2?x<=W/2+R:x>=W/2-R,deep=side==='ai'?y<KA-R:y>KY+R;
+      if(!inC)return fault(sv,'out',`${pos(sv)} serve landed out.`);
+      if(!deep)return fault(sv,'kserve',`${pos(sv)} serve landed in the kitchen.`);
+      if(!half)return fault(sv,'serve',`${pos(sv)} serve landed in the wrong service box. Serves go diagonally.`);
+      if(mp)sayOnce('sb','The serve bounced, so it can be returned now. The return has to bounce too before the third shot.','two');
+      else if(sv==='ai')sayOnce('sb','The serve bounced, so now you can return it. Coach will let your return bounce too.','two');
+      else say('Good serve. Coach has to let it bounce before returning it.');
+    }else{
+      if(!inC)return fault(st.last,'out',mp?`${pos(st.last)} shot landed out.`:st.last==='you'?'Your shot landed out. Coach let it fly past.':'Coach’s shot landed out. Letting it go was the right call.');
+      const edge=Math.min(Math.abs(x),Math.abs(x-W),Math.abs(y),Math.abs(y-L));
+      if(edge<.12)sayOnce('line','That one clipped the line, and lines are in.','lines');
+    }
+  }else if(st.b===2){
+    fault(side,'bounce',mp?`The ball bounced twice on ${pos(side)} side.`:side==='you'?'The ball bounced twice on your side before you hit it.':'Coach couldn’t reach it before the second bounce.');
+  }
+}
+
+/* ---------- physics ---------- */
+function landing(){if(!ball.live||st.b>0)return null;const t=(ball.vz+Math.sqrt(ball.vz*ball.vz+2*G*ball.z))/G;return{x:ball.x+ball.vx*t,y:ball.y+ball.vy*t}}
+function physics(gdt){
+  const n=Math.ceil(gdt/.004),h=gdt/n;
+  for(let i=0;i<n;i++){
+    const py=ball.y;ball.x+=ball.vx*h;ball.y+=ball.vy*h;ball.z+=ball.vz*h;
+    if(ball.z>0||ball.vz>0)ball.vz-=G*h;
+    if(ball.live&&(py-NET)*(ball.y-NET)<=0&&py!==ball.y&&ball.z<NH&&ball.x>-.3&&ball.x<W+.3){
+      const back=py<NET?-1:1;ball.y=NET+back*.06;ball.vy*=-.12;ball.vx*=.4;sfx.net();
+      fault(st.last,'out',`${pos(st.last)} shot hit the net.`);continue;
+    }
+    if(ball.z<=0&&ball.vz<0){
+      const bx=ball.x,by=ball.y;sfx.bounce(clamp(-ball.vz/5,.25,1));ball.z=0;ball.vz=-ball.vz*.55;ball.vx*=.78;ball.vy*=.78;if(ball.vz<.4)ball.vz=0;
+      if(ball.live)onBounce(bx,by);
+    }
+    if(ball.z===0&&ball.vz===0){ball.vx*=.995;ball.vy*=.995;if(ball.live&&st.b===1)onBounce(ball.x,ball.y)}
+  }
+}
+
+/* ---------- coach AI ---------- */
+function aiHome(){const back=st.server==='ai'&&st.shot<3;return{x:W/2+(ball.x-W/2)*.45,y:back?-.2:KA-.45}}
+function aiPlan(){
+  const needB=st.shot+1<=3,b={...ball};let bb=st.b,t=0,last=null;
+  for(let i=0;i<160;i++){
+    t+=.02;b.x+=b.vx*.02;b.y+=b.vy*.02;b.z+=b.vz*.02;b.vz-=G*.02;
+    if(b.z<=0&&b.vz<0){b.z=0;b.vz*=-.55;b.vx*=.78;b.vy*=.78;bb++;if(bb>=2)break}
+    if(b.y<NET-.15&&b.z>.05&&b.z<1.25){const legal=bb>0||(!needB&&b.y<KA-.1);if(legal){last={x:b.x,y:b.y-.15};if(Math.hypot(b.x-ai.x,b.y-ai.y)-.6<=AIS*t)return last}}
+  }
+  return last||{x:ball.x,y:ball.y};
+}
+function aiUpdate(g){
+  let tgt;const lp=landing(),out=lp&&isOut(lp);
+  if(st.phase==='rally'&&ball.live&&st.last==='you')tgt=out?aiHome():aiPlan();else tgt=aiHome();
+  const dx=tgt.x-ai.x,dy=tgt.y-ai.y,d=Math.hypot(dx,dy),m=Math.min(d,AIS*g);
+  if(d>.05){ai.x+=dx/d*m;ai.y+=dy/d*m}
+  ai.x=clamp(ai.x,-MX+.3,W+MX-.3);ai.y=clamp(ai.y,-MY+.3,NET-.3);
+  if(st.phase==='rally'&&ball.live&&st.last==='you'&&ball.y<NET){
+    if(Math.hypot(ball.x-ai.x,ball.y-ai.y)<.8&&ball.z<1.35){
+      const needB=st.shot+1<=3;
+      if(st.b>0||!(needB||ai.y>KA-.05||out))aiHit();
+    }
+  }
+}
+function aiHit(){
+  const n=st.shot+1;let kind='drive';
+  if(n===3&&st.server==='ai'&&Math.random()<.75)kind='dink';
+  else if(ai.y>KA-1.2&&ball.z<.7&&Math.random()<.5)kind='dink';
+  else if(ai.y<1&&you.y<KY+1&&Math.random()<.12)kind='lob';
+  const r=Math.random(),pO=mode==='lesson'?.11:.08;let err=null;
+  if(r<pO)err='out';else if(r<pO+(mode==='lesson'?.04:.06))err='net';
+  hit('ai',kind,err,.15);
+}
+
+/* ---------- you ---------- */
+function act(kind){
+  audio();
+  if(isGuest())return guestAct(kind);
+  if(st.phase==='intro')return mp?null:start();
+  if(st.phase==='dead')return setupServe();
+  if(st.phase==='over')return newGame();
+  if(paused)return;
+  if(st.phase==='serve'){if(st.server==='you')doServe('you',kind);return}
+  you.kind=kind;you.arm=mode==='lesson'?1.2:.5;
+}
+function youUpdate(dt,g){
+  you.arm=Math.max(0,you.arm-dt);you.sw=Math.max(0,you.sw-dt);ai.sw=Math.max(0,ai.sw-g);
+  if(st.phase==='serve'||st.phase==='intro'){if(!isGuest()&&st.server==='you'&&st.phase==='serve')holdBall();return}
+  let mx=(keys.ArrowRight||keys.d?1:0)-(keys.ArrowLeft||keys.a?1:0),my=(keys.ArrowDown||keys.s?1:0)-(keys.ArrowUp||keys.w?1:0);
+  const sp=4.6*dt;
+  if(mx||my)manualT=performance.now();
+  if(mode==='lesson'&&!(mx||my)&&performance.now()-manualT>700&&st.phase==='rally'&&ball.live&&st.last==='ai'){const q=youPlan();if(q){you.tx=q.x;you.ty=q.y}}
+  if(mx||my){you.tx=null;const l=Math.hypot(mx,my);you.x+=mx/l*sp;you.y+=my/l*sp}
+  else if(you.tx!=null){const dx=you.tx-you.x,dy=you.ty-you.y,d=Math.hypot(dx,dy);if(d>.03){const m=Math.min(d,sp);you.x+=dx/d*m;you.y+=dy/d*m}}
+  you.x=clamp(you.x,-MX+.3,W+MX-.3);you.y=clamp(you.y,NET+.3,L+MY-.3);
+  if(!isGuest())tryHit('you');
+}
+function tryHit(side){
+  const p=side==='you'?you:ai,opp=other(side),mine=side==='you'?ball.y>NET:ball.y<NET,inK=side==='you'?p.y<KY+.05:p.y>KA-.05;
+  if(st.phase!=='rally'||!ball.live||st.last!==opp)return;
+  if(st.shot+1>=4&&inK&&st.b===0&&!mine&&(mp||side==='you'))sayOnce('kz'+side,mp?`${nm(side)} is standing in the kitchen: no volleys from there. Step back behind the line or let it bounce.`:'You’re standing in the kitchen. You can’t volley from here: step back behind the line or let the ball bounce.','kitchen');
+  if(!(p.arm>0&&mine))return;
+  const d=Math.hypot(ball.x-p.x,ball.y-p.y);if(!(d<reach()&&ball.z<1.8))return;
+  const n=st.shot+1,wt=mp?`Wait, ${nm(side)}! `:'Wait! ';
+  if(st.b===0&&n<=3){
+    if(mode==='lesson'){p.arm=0;say(n===2?`${wt}The serve has to bounce before it’s returned. That’s the two-bounce rule.`:`${wt}On shot three the ball still has to bounce once. Two-bounce rule.`,'two');return}
+    return fault(side,'two',mp?`${nm(side)} volleyed before the ball bounced. The serve and the return each have to bounce first.`:'You volleyed before the ball bounced. The serve and the return each have to bounce first.');
+  }
+  if(st.b===0&&inK){
+    if(mode==='lesson'){p.arm=0;say(mp?`Hold on, ${nm(side)} is in the kitchen. No volleys from in there: step back or let it bounce.`:'Hold on, you’re in the kitchen. No volleys from in here. Step back or let it bounce.','kitchen');return}
+    return fault(side,'kitchen',mp?`${nm(side)} volleyed while standing in the kitchen.`:'You volleyed while standing in the kitchen.');
+  }
+  const low=mode==='match'&&ball.z<.15&&Math.random()<.25;
+  p.arm=0;hit(side,['dink','lob'].includes(p.kind)?p.kind:'drive',low?'net':null,mode==='lesson'?.08+d/reach()*.2:.1+d/reach()*.4);
+}
+function youPlan(){
+  const lp=landing();if(lp&&isOut(lp)&&st.b===0)return{x:clamp(ball.x,.5,W-.5),y:L-.4};
+  const needB=st.shot+1<=3,b={...ball},spd=4.6/pace();let bb=st.b,t=0,last=null;
+  for(let i=0;i<160;i++){
+    t+=.02;b.x+=b.vx*.02;b.y+=b.vy*.02;b.z+=b.vz*.02;b.vz-=G*.02;
+    if(b.z<=0&&b.vz<0){b.z=0;b.vz*=-.55;b.vx*=.78;b.vy*=.78;bb++;if(bb>=2)break}
+    if(b.y>NET+.2&&b.z>.1&&b.z<1.3){const legal=bb>0||(!needB&&b.y>KY+.15);if(legal){last={x:b.x-.35,y:b.y+.2};if(Math.hypot(last.x-you.x,last.y-you.y)-.7<=spd*t)return last}}
+  }
+  return last;
+}
+
+/* ---------- two players (live room) ---------- */
+const r3=v=>Math.round(num(v)*1000)/1000,KS=['drive','dink','lob'],KI=k=>Math.max(0,KS.indexOf(k));
+function readName(){const i=$('pname');if(i){myName=clean(i.value);try{localStorage.setItem('pb-name',myName)}catch(e){}}if(tags.you)tags.you.textContent=myName||'You'}
+function introCard(){
+  let saved='';try{saved=clean(localStorage.getItem('pb-name'))}catch(e){}
+  show(`<h3>Play pickleball</h3><label class="fl">Your name<input id="pname" maxlength="16" autocomplete="nickname" placeholder="Your name" value="${esc(myName||saved)}"></label><button class="go" data-a="start">Play Coach Pip</button><button class="go" data-a="friend">Play a friend</button><p class="sm" style="margin-top:12px">Point at the far court to aim. Left click Drive, right click Dink, middle click Lob. In Lesson mode your player runs to the ball for you.</p>`);
+}
+function friendCard(note){
+  const ok=!!roomNS||(roomNS===null&&canP2P());
+  show(`<h3>Play a friend</h3><p>Start a game and send your friend the code, or type in the code a friend sent you.</p><button class="go" data-a="host" ${ok?'':'disabled'}>Start a game</button><label class="fl" style="margin-top:12px">Friend’s code<input id="pcode" maxlength="5" autocapitalize="characters" autocomplete="off" placeholder="e.g. K7RMP"></label><button class="go" data-a="join" ${ok?'':'disabled'}>Join game</button><button class="go" data-a="back">Back</button>${note?`<p class="sm" style="margin-top:10px">${esc(note)}</p>`:''}<p class="sm" id="mpnote" style="margin-top:10px"></p>`);liveStatus();
+}
+function liveStatus(){
+  const el=$('mpnote');if(!el)return;
+  if(roomNS===undefined){el.textContent='Live connection: connecting…';return}
+  if(!roomNS){el.textContent=canP2P()?'Direct connection: send your friend this page’s link and the code. Both of you need an internet connection, nothing else.':'Two-player isn’t available in this browser.';ov.querySelectorAll('[data-a=host],[data-a=join]').forEach(b=>b.disabled=!canP2P());return}
+  const c=roomNS.connected&&roomNS.connected();
+  el.textContent=c?'Live connection: ready. Your friend needs to be signed in to Claude, with this game shared to them.':'Live connection: connecting…';
+  ov.querySelectorAll('[data-a=host],[data-a=join]').forEach(b=>b.disabled=false);
+}
+setInterval(()=>{if($('mpnote'))liveStatus()},1000);
+function setNames(){board();tags.you.textContent=mp?names.you:(myName||'You');tags.ai.textContent=names.ai}
+let roomWhy='';
+// Direct peer-to-peer link (used outside Claude, e.g. on GitHub Pages): PeerJS over WebRTC, shaped like a room.
+const canP2P=()=>typeof RTCPeerConnection!=='undefined';
+function loadPeer(){return window.Peer?Promise.resolve():new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';s.onload=res;s.onerror=()=>rej({type:'load'});document.head.appendChild(s)})}
+async function p2pRoom(code,host){
+  await loadPeer();
+  const id='kpbgame-'+code.toLowerCase(),opts=window.PEER_OPTS||{},peer=host?new Peer(id,opts):new Peer(opts);
+  const mine={},conns=new Map(),remote=new Map();let timer=null;const room={p2p:true,err:null};
+  const send=c=>{try{if(c.open)c.send(mine)}catch(e){}};
+  const wire=c=>{conns.set(c.peer,c);
+    c.on('data',d=>{if(d&&typeof d==='object'&&!Array.isArray(d))remote.set(c.peer,{peer:c.peer,sameTab:false,isMe:false,presence:d,t:Date.now()})});
+    c.on('open',()=>send(c));c.on('close',()=>{conns.delete(c.peer);remote.delete(c.peer)});c.on('error',()=>{})};
+  await new Promise((res,rej)=>{peer.on('open',res);peer.on('error',rej)});
+  peer.on('error',e=>{room.err=e&&e.type||'error'});
+  if(host)peer.on('connection',wire);else wire(peer.connect(id,{reliable:true,serialization:'json'}));
+  setInterval(()=>conns.forEach(send),1000);
+  return Object.assign(room,{
+    presence(p){for(const k in p){if(p[k]===null)delete mine[k];else mine[k]=p[k]}if(!timer)timer=setTimeout(()=>{timer=null;conns.forEach(send)},30);return Promise.resolve()},
+    peers(){const n=Date.now();return[...remote.values()].filter(r=>n-r.t<6000)},
+    leave(){conns.forEach(c=>{try{c.close()}catch(e){}});try{peer.destroy()}catch(e){}return Promise.resolve()},
+    connected(){return!peer.disconnected}});
+}
+async function openRoom(code,host){
+  if(!roomNS)return{r:await p2pRoom(code,host),lobby:false};
+  try{const r=await roomNS.join('pb-'+code.toLowerCase());return{r,lobby:false}}
+  catch(e){roomWhy=e&&e.code||'error';
+    return{r:{presence:p=>roomNS.presence(p),peers:()=>roomNS.peers(),leave:()=>roomNS.presence({r:null,c:null,s:null,p:null,m:null}).catch(()=>{})},lobby:true}}
+}
+async function startHost(){
+  if(!roomNS&&!canP2P())return friendCard();
+  const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let code='',room=null;
+  show(`<h3>Opening a game…</h3><p>Setting up the connection.</p>`);
+  for(let t=0;t<3&&!room;t++){code='';for(let i=0;i<5;i++)code+=A[Math.floor(Math.random()*A.length)];
+    try{room=(await openRoom(code,true)).r}catch(e){if(!(e&&e.type==='unavailable-id'))return friendCard('Couldn’t open a game ('+(e&&e.type||'connection error')+'). Check your internet connection and try again.')}}
+  if(!room)return friendCard('Couldn’t open a game. Try again.');
+  mp={role:'host',code,room,sent:0,peer:null,lastArm:0,lastNext:0,card:null,cq:0,ovKind:'wait'};
+  names.you=myName||'Player 1';names.ai='Friend';setNames();$('bLeave').hidden=false;
+  room.presence({r:'h',n:names.you,c:code}).catch(e=>say('Live connection problem: '+(e&&e.code||'unknown')+'. Make sure you’re signed in to Claude.',null,true));
+  st.phase='intro';hostWaitCard();
+}
+function hostWaitCard(again){
+  show(`<h3>${again?'Waiting for '+esc(names.ai):'Your game code'}</h3><p class="code">${esc(mp.code)}</p><p>${again?'They left the game. It carries on as soon as they come back with the same code.':'Send this code to your friend. They open this game, choose Play a friend, and type it in.'}</p><button class="go" data-a="copy">Copy code</button><button class="go" data-a="cancel">Cancel</button><p class="sm" style="margin-top:10px" id="waitnote">Waiting for your friend to join…</p>`);
+  mp.ovKind='wait';
+}
+async function joinGame(){
+  if(!roomNS&&!canP2P())return friendCard();
+  const code=clean($('pcode')?.value).toUpperCase().replace(/[^A-Z0-9]/g,'');
+  if(code.length!==5)return friendCard('Codes are 5 letters and numbers. Check the code and try again.');
+  show(`<h3>Joining ${esc(code)}…</h3><p>Connecting to your friend.</p>`);
+  let room;try{room=(await openRoom(code,false)).r}catch(e){return friendCard('Couldn’t connect ('+(e&&e.type||'connection error')+'). Check your internet connection and try again.')}
+  mp={role:'guest',code,room,sent:0,arm:0,next:0,lastS:null,lastSay:'',cardQ:null,tA:{x:W/2,y:-.3},ovKind:'wait',since:performance.now()};
+  names.you=myName||'Player 2';names.ai='Host';setNames();$('bLeave').hidden=false;
+  room.presence({r:'g',n:names.you,c:code,a:0,nx:0,k:'drive',p:[W/2,-.3]}).catch(e=>say('Live connection problem: '+(e&&e.code||'unknown')+'. Make sure you’re signed in to Claude.',null,true));
+  st.phase='intro';
+  show(`<h3>Joining ${esc(code)}</h3><p id="joinnote">Looking for the game…</p><button class="go" data-a="cancel">Cancel</button>`);
+}
+function leaveGame(){
+  if(mp){try{mp.room.leave()}catch(e){}}
+  mp=null;names.you='You';names.ai='Coach Pip';$('bLeave').hidden=true;
+  st.phase='intro';st.sc={you:0,ai:0};st.server='you';st.points=0;ball.live=false;setNames();introCard();
+}
+function peerOf(role){return mp.room.peers().find(p=>!p.sameTab&&p.presence&&p.presence.r===role&&p.presence.c===mp.code&&(role!=='g'||!mp.peer||p.peer===mp.peer))}
+function hostTick(dt,g){
+  const wn=$('waitnote');if(wn){const n=mp.room.peers().filter(p=>!p.sameTab).length;wn.textContent=`Waiting for your friend to join… (${mp.room.p2p?'direct link':'live connection '+(roomNS&&roomNS.connected&&roomNS.connected()?'on':'connecting')}; ${n} other ${n===1?'player':'players'} connected)`}
+  const gp=peerOf('g');
+  if(!gp){if(mp.peer){mp.peer=null;hostWaitCard(true)}return false}
+  const pr=gp.presence;
+  if(!mp.peer){
+    mp.peer=gp.peer;names.ai=clean(pr.n)||'Friend';setNames();mp.lastArm=num(pr.a);mp.lastNext=num(pr.nx);
+    if(st.phase==='intro'){st.sc={you:0,ai:0};st.server='you';st.points=0;setupServe();say(`${names.ai} joined. ${nm('you')} serves first. ${nm('you')}, aim at the highlighted box and click to serve.`,null,true)}
+    else if(mp.ovKind==='wait'){ov.classList.remove('show');if(mp.card)showCard(mp.card)}
+  }
+  if(clean(pr.n)&&clean(pr.n)!==names.ai){names.ai=clean(pr.n);setNames()}
+  ai.arm=Math.max(0,ai.arm-dt);
+  ai.aim=Array.isArray(pr.m)&&isFinite(pr.m[0])&&isFinite(pr.m[1])&&pr.m[1]>NET?{x:clamp(num(pr.m[0]),-2,W+2),y:clamp(num(pr.m[1]),NET+.05,L+2)}:null;
+  const a=num(pr.a);if(a>mp.lastArm){mp.lastArm=a;const k=['dink','lob'].includes(pr.k)?pr.k:'drive';
+    if(st.phase==='serve'&&st.server==='ai')doServe('ai',k);else if(st.phase==='rally'){ai.kind=k;ai.arm=mode==='lesson'?1.2:.5}}
+  const nx=num(pr.nx);if(nx>mp.lastNext){mp.lastNext=nx;if(st.phase==='dead')setupServe();else if(st.phase==='over')newGame()}
+  if(st.phase==='rally'&&Array.isArray(pr.p)){
+    const tx=clamp(num(pr.p[0],ai.x),-MX+.3,W+MX-.3),ty=clamp(num(pr.p[1],ai.y),-MY+.3,NET-.3),f=Math.min(1,dt*14);
+    ai.x+=(tx-ai.x)*f;ai.y+=(ty-ai.y)*f;
+  }
+  tryHit('ai');
+  return true;
+}
+function hostSend(){
+  const now=performance.now();if(now-mp.sent<33)return;mp.sent=now;
+  mp.room.presence({s:{ph:st.phase,sv:st.server,la:st.last,sh:st.shot,b:st.b,sc:[st.sc.you,st.sc.ai],
+    bl:[ball.x,ball.y,ball.z,ball.vx,ball.vy,ball.vz].map(r3),lv:ball.live?1:0,
+    P:[r3(you.x),r3(you.y),r3(you.sw),you.arm>0?1:0,KI(you.kind)],
+    G:[r3(ai.x),r3(ai.y),r3(ai.sw),ai.arm>0?1:0,KI(ai.kind)],
+    say:$('say').textContent.slice(0,600),cd:mp.card,lr:[...st.learned],md:mode,sx:r3(st.serveX)}}).catch(()=>{});
+}
+function guestAct(kind){
+  if(st.phase==='dead'||st.phase==='over'){mp.next++;return}
+  if(st.phase==='serve'&&st.server==='you'){you.kind=kind;mp.arm++;return}
+  if(st.phase==='rally'){you.kind=kind;you.arm=mode==='lesson'?1.2:.5;mp.arm++}
+}
+const PH=['intro','serve','rally','dead','over'],side=v=>v==='you'?'ai':v==='ai'?'you':null;
+function applySnap(s){
+  const ph=PH.includes(s.ph)?s.ph:'serve';
+  if(st.phase==='intro'&&ph!=='intro'&&mp.ovKind==='wait')ov.classList.remove('show');
+  st.phase=ph;st.server=side(s.sv)||'you';st.last=side(s.la);st.shot=num(s.sh);st.b=num(s.b);
+  const sc=Array.isArray(s.sc)?s.sc:[0,0];st.sc={you:num(sc[1]),ai:num(sc[0])};st.serveX=W-num(s.sx);
+  const bl=Array.isArray(s.bl)?s.bl:[];ball.x=W-num(bl[0]);ball.y=L-num(bl[1]);ball.z=num(bl[2]);ball.vx=-num(bl[3]);ball.vy=-num(bl[4]);ball.vz=num(bl[5]);ball.live=!!s.lv;
+  const P=Array.isArray(s.P)?s.P:[],Gs=Array.isArray(s.G)?s.G:[];
+  mp.tA={x:W-num(P[0],W/2),y:L-num(P[1],-.3)};ai.sw=num(P[2]);ai.arm=P[3]?1:0;ai.kind=KS[num(P[4])]||'drive';
+  const nsh=num(s.sh),nb=num(s.b);if(nsh>num(mp.pSh)&&ph==='rally')sfx.hit(st.last==='you'?you.kind:ai.kind);if(nb>num(mp.pB)&&s.lv)sfx.bounce(.7);mp.pSh=nsh;mp.pB=nb;
+  if(ph!=='rally'){you.x=W-num(Gs[0],W/2);you.y=L-num(Gs[1],L);you.tx=null}
+  if(num(Gs[2])>you.sw)you.sw=num(Gs[2]);
+  if(typeof s.say==='string'&&s.say!==mp.lastSay){mp.lastSay=s.say;showMsg(s.say.slice(0,600))}
+  if(Array.isArray(s.lr)){const ids=s.lr.filter(i=>byId[i]);if(ids.length!==st.learned.size||ids.some(i=>!st.learned.has(i))){const nw=ids.find(i=>!st.learned.has(i));st.learned=new Set(ids);renderRules(nw)}}
+  if((s.md==='lesson'||s.md==='match')&&s.md!==mode)setMode(s.md,true);
+  const cd=s.cd&&typeof s.cd==='object'?s.cd:null;
+  if(cd&&cd.q!==mp.cardQ){mp.cardQ=cd.q;sfx.claps();sfx.chime(true);showCard({k:cd.k==='over'?'over':'pt',head:clean2(cd.head),what:clean2(cd.what),rule:cd.rule,line:clean2(cd.line),call:clean2(cd.call),sub:clean2(cd.sub)})}
+  else if(!cd&&mp.cardQ!=null){mp.cardQ=null;if(mp.ovKind==='card')ov.classList.remove('show')}
+  board();
+}
+const clean2=s=>String(s==null?'':s).slice(0,400);
+function guestTick(dt){
+  const hp=peerOf('h');
+  const jn=$('joinnote');if(jn&&!hp){const n=mp.room.peers().filter(p=>!p.sameTab).length;jn.textContent=`Looking for game ${mp.code}… (${mp.room.p2p?'direct link':'live connection '+(roomNS&&roomNS.connected&&roomNS.connected()?'on':'connecting')}; ${n} other ${n===1?'player':'players'} connected). ${mp.room.err==='peer-unavailable'?'No game found with that code. Check it with your friend.':'If this stays at 0, the other player isn’t connected yet.'}`}
+  if(!hp){if(st.phase!=='intro'&&mp.ovKind!=='wait'){show(`<h3>${esc(names.ai)} left</h3><p>The game pauses until they’re back.</p><button class="go" data-a="cancel">Leave game</button>`);mp.ovKind='wait'}return}
+  const nmH=clean(hp.presence.n);if(nmH&&nmH!==names.ai){names.ai=nmH;setNames()}
+  const s=hp.presence.s;
+  if(s&&typeof s==='object'&&s!==mp.lastS){mp.lastS=s;if(mp.ovKind==='wait'&&st.phase!=='intro'&&s.ph!=='intro'&&!s.cd)ov.classList.remove('show');applySnap(s)}
+  else if(ball.live){const g=dt*pace();ball.x+=ball.vx*g;ball.y+=ball.vy*g;ball.z+=ball.vz*g;ball.vz-=G*g;if(ball.z<0){ball.z=0;ball.vz=Math.abs(ball.vz)*.55}}
+  const f=Math.min(1,dt*15);ai.x+=(mp.tA.x-ai.x)*f;ai.y+=(mp.tA.y-ai.y)*f;
+  youUpdate(dt,dt*pace());
+  const now=performance.now();if(now-mp.sent>=33){mp.sent=now;mp.room.presence({p:[r3(W-you.x),r3(L-you.y)],a:mp.arm,k:KS[KI(you.kind)],nx:mp.next,m:you.aim?[r3(W-you.aim.x),r3(L-you.aim.y)]:null}).catch(()=>{})}
+}
+
+/* ---------- 3D scene (three.js) ---------- */
+const T=window.THREE;
+let renderer,scene,camera,ray,ballM,ballSh,ringM,kitchM,boxM,youM,aiM,aimM,camX=0,dpr=1;
+const SX=3.6,SZ=4.6,V=(x,y,z=0)=>new T.Vector3(x-W/2,z,y-NET);
+function tex(w,h,fn,rx,ry){const c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;t.anisotropy=renderer.capabilities.getMaxAnisotropy();if(rx){t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(rx,ry||rx)}return t}
+function grain(g,w,h,a){const d=g.getImageData(0,0,w,h),p=d.data;for(let i=0;i<p.length;i+=4){const n=(Math.random()-.5)*a;p[i]+=n;p[i+1]+=n;p[i+2]+=n}g.putImageData(d,0,0)}
+const std=(c,r=.8,o={})=>{const m=new T.MeshStandardMaterial(Object.assign({color:c,roughness:r},o));m.color.convertSRGBToLinear();m.emissive.convertSRGBToLinear();return m};
+function add(geo,mat,x,y,z,parent,shadow=true){const m=new T.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=shadow;m.receiveShadow=true;(parent||scene).add(m);return m}
+function buildScene(){
+  renderer=new T.WebGLRenderer({canvas:cv,antialias:true});
+  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
+  renderer.outputEncoding=T.sRGBEncoding;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;
+  scene=new T.Scene();
+  scene.background=tex(4,256,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#5b9bd8');gr.addColorStop(.55,'#a9cbe8');gr.addColorStop(1,'#e3ecf2');g.fillStyle=gr;g.fillRect(0,0,w,h)});
+  scene.fog=new T.Fog('#d3e2ee',70,520);
+  camera=new T.PerspectiveCamera(44,1.6,.1,900);ray=new T.Raycaster();
+  scene.add(new T.HemisphereLight('#dbeaff','#5a6b4a',.55));
+  const sun=new T.DirectionalLight('#fff1dc',1.3);sun.position.set(-8,15,6);sun.castShadow=true;
+  sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-13,right:13,top:15,bottom:-15,near:1,far:50});sun.shadow.bias=-.0004;sun.shadow.normalBias=.02;
+  scene.add(sun);scene.add(new T.AmbientLight('#ffffff',.12));
+  // grass, with blades
+  const grassT=tex(256,256,(g,w,h)=>{g.fillStyle='#5b8a42';g.fillRect(0,0,w,h);for(let i=0;i<2600;i++){const x=Math.random()*w,y=Math.random()*h,l=3+Math.random()*7;g.strokeStyle=`hsla(${88+Math.random()*30},${35+Math.random()*25}%,${26+Math.random()*22}%,.7)`;g.lineWidth=1;g.beginPath();g.moveTo(x,y);g.lineTo(x+(Math.random()-.5)*3,y-l);g.stroke()}grain(g,w,h,14)},140);
+  const grass=add(new T.PlaneGeometry(700,700),std('#ffffff',1,{map:grassT}),0,-.03,0,null,false);grass.rotation.x=-Math.PI/2;
+  const bump=(rep)=>{const t=tex(256,256,(g,w,h)=>{g.fillStyle='#808080';g.fillRect(0,0,w,h);grain(g,w,h,120)},rep);t.encoding=T.LinearEncoding;return t};
+  // concrete apron around the fenced court: joints, stains, hairline cracks
+  const GX=W+2*SX,GZ=L+2*SZ,CW=GX+6,CZ=GZ+6,cp=36;
+  const conc=tex(Math.round(CW*cp),Math.round(CZ*cp),(g,w,h)=>{
+    g.fillStyle='#b7b3aa';g.fillRect(0,0,w,h);
+    for(let i=0;i<160;i++){const x=Math.random()*w,y=Math.random()*h,r=(.4+Math.random()*2.2)*cp,gr=g.createRadialGradient(x,y,0,x,y,r),c=Math.random()<.6?'70,66,60':'255,255,250';gr.addColorStop(0,`rgba(${c},${.05+Math.random()*.07})`);gr.addColorStop(1,`rgba(${c},0)`);g.fillStyle=gr;g.fillRect(x-r,y-r,2*r,2*r)}
+    grain(g,w,h,30);
+    g.strokeStyle='rgba(55,52,48,.6)';g.lineWidth=2;g.beginPath();for(let x=0;x<w;x+=2.4*cp){g.moveTo(x,0);g.lineTo(x,h)}for(let y=0;y<h;y+=2.4*cp){g.moveTo(0,y);g.lineTo(w,y)}g.stroke();
+    g.strokeStyle='rgba(60,56,50,.45)';g.lineWidth=1;for(let i=0;i<14;i++){let x=Math.random()*w,y=Math.random()*h;g.beginPath();g.moveTo(x,y);for(let j=0;j<9;j++){x+=(Math.random()-.5)*30;y+=(Math.random()-.5)*30;g.lineTo(x,y)}g.stroke()}
+  });
+  const apron=add(new T.PlaneGeometry(CW,CZ),std('#ffffff',.95,{map:conc,bumpMap:bump(CW/2),bumpScale:.004}),0,-.006,0,null,false);apron.rotation.x=-Math.PI/2;
+  const curbM=std('#c9c5bc',.9);[[0,-CZ/2,CW,.25],[0,CZ/2,CW,.25],[-CW/2,0,.25,CZ],[CW/2,0,.25,CZ]].forEach(([x,z,a,b])=>add(new T.BoxGeometry(a,.07,b),curbM,x,.02,z,null,false));
+  // court surface: acrylic colour coat, mottled, worn where players stand
+  const pp=96;
+  const ct=tex(Math.round(GX*pp),Math.round(GZ*pp),(g,w,h)=>{
+    g.fillStyle='#2a496d';g.fillRect(0,0,w,h);
+    const X=x=>(x+SX)*pp,Y=y=>(y+SZ)*pp;
+    g.fillStyle='#2f6dbd';g.fillRect(X(0),Y(0),W*pp,L*pp);
+    g.fillStyle='#3a7dcb';g.fillRect(X(0),Y(KA),W*pp,2*K*pp);
+    for(let i=0;i<180;i++){const x=Math.random()*w,y=Math.random()*h,r=(.5+Math.random()*2.4)*pp,gr=g.createRadialGradient(x,y,0,x,y,r),c=Math.random()<.5?'255,255,255':'0,10,30';gr.addColorStop(0,`rgba(${c},.035)`);gr.addColorStop(1,`rgba(${c},0)`);g.fillStyle=gr;g.fillRect(x-r,y-r,2*r,2*r)}
+    [[W*.25,L-.2],[W*.75,L-.2],[W*.25,.2],[W*.75,.2],[W*.3,KY+.5],[W*.7,KY+.5],[W*.3,KA-.5],[W*.7,KA-.5]].forEach(([x,y])=>{const cx=X(x),cy=Y(y),r=1.3*pp,gr=g.createRadialGradient(cx,cy,0,cx,cy,r);gr.addColorStop(0,'rgba(255,255,255,.075)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(cx-r,cy-r,2*r,2*r)});
+    for(let i=0;i<60;i++){const x=X(Math.random()*W),y=Y(Math.random()*L);g.fillStyle=`rgba(${Math.random()<.5?'220,240,80':'20,20,30'},.05)`;g.beginPath();g.ellipse(x,y,.05*pp,.12*pp,Math.random()*3,0,7);g.fill()}
+    grain(g,w,h,11);
+    g.strokeStyle='#eef1f4';g.lineWidth=.05*pp;const lw=.025*pp;
+    g.strokeRect(X(0)+lw,Y(0)+lw,W*pp-2*lw,L*pp-2*lw);
+    g.beginPath();[[0,KA,W,KA],[0,KY,W,KY],[W/2,0,W/2,KA],[W/2,KY,W/2,L]].forEach(([a,b,c,d])=>{g.moveTo(X(a),Y(b));g.lineTo(X(c),Y(d))});g.stroke();
+    g.fillStyle='rgba(255,255,255,.26)';g.font=`600 ${.5*pp}px 'Barlow Condensed',sans-serif`;g.textAlign='center';g.textBaseline='middle';
+    g.save();g.translate(X(W/2),Y(NET+K/2));g.fillText('Kitchen',0,0);g.restore();
+    g.save();g.translate(X(W/2),Y(NET-K/2));g.rotate(Math.PI);g.fillText('Kitchen',0,0);g.restore();
+  });
+  const court=add(new T.PlaneGeometry(GX,GZ),std('#ffffff',.82,{map:ct,bumpMap:bump(GX*1.6),bumpScale:.0018}),0,0,0,null,false);court.rotation.x=-Math.PI/2;
+  // highlights
+  kitchM=add(new T.PlaneGeometry(W,K),new T.MeshBasicMaterial({color:'#ff6a4d',transparent:true,opacity:0,depthWrite:false}),0,.004,K/2,null,false);kitchM.rotation.x=-Math.PI/2;
+  boxM=add(new T.PlaneGeometry(W/2,L/2-K),new T.MeshBasicMaterial({color:'#e4f53b',transparent:true,opacity:0,depthWrite:false}),0,.004,0,null,false);boxM.rotation.x=-Math.PI/2;
+  aimM=new T.Group();const am1=add(new T.RingGeometry(.26,.32,48),new T.MeshBasicMaterial({color:'#ffffff',transparent:true,opacity:.9,depthWrite:false}),0,0,0,aimM,false);am1.rotation.x=-Math.PI/2;const am2=add(new T.CircleGeometry(.06,20),new T.MeshBasicMaterial({color:'#ffffff',transparent:true,opacity:.9,depthWrite:false}),0,0,0,aimM,false);am2.rotation.x=-Math.PI/2;
+  [0,1,2,3].forEach(i=>{const t=add(new T.PlaneGeometry(.04,.14),am2.material,Math.cos(i*Math.PI/2)*.4,0,Math.sin(i*Math.PI/2)*.4,aimM,false);t.rotation.x=-Math.PI/2;t.rotation.z=i*Math.PI/2});scene.add(aimM);
+  ringM=add(new T.RingGeometry(.2,.29,40),new T.MeshBasicMaterial({color:'#e4f53b',transparent:true,opacity:.9,depthWrite:false}),0,.008,0,null,false);ringM.rotation.x=-Math.PI/2;
+  buildNet();buildFence();buildSurroundings();
+  youM=makePlayer({skin:'#dcaa84',shirt:'#ff6a4d',shorts:'#1d2230',hair:'#3a2416',paddle:'#1a1d22'});
+  aiM=makePlayer({skin:'#b9825c',shirt:'#f5f5f2',shorts:'#24345a',hair:'#2a1a10',cap:'#16191e',paddle:'#ff6a4d'});
+  // ball
+  ballM=add(new T.SphereGeometry(.065,24,18),std('#ffffff',.55,{map:tex(128,64,(g,w,h)=>{g.fillStyle='#e2f23a';g.fillRect(0,0,w,h);g.fillStyle='#b9c81f';for(let i=0;i<14;i++){g.beginPath();g.arc((i*37)%w,10+((i*23)%44),4.5,0,7);g.fill()}})}),0,1,0);
+  ballSh=add(new T.PlaneGeometry(.42,.42),new T.MeshBasicMaterial({map:tex(64,64,(g,w,h)=>{const r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'rgba(0,0,0,.75)');r.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=r;g.fillRect(0,0,w,h)}),transparent:true,depthWrite:false}),0,.006,0,null,false);ballSh.rotation.x=-Math.PI/2;
+}
+function buildNet(){
+  const nw=W+.6,half=nw/2,sag=x=>.914-(1-Math.min(1,Math.abs(x)/half))*.05;
+  const ng=new T.PlaneGeometry(nw,.9,48,1),pos=ng.attributes.position;
+  for(let i=0;i<pos.count;i++)if(pos.getY(i)>0)pos.setY(i,sag(pos.getX(i))-.05-.45);
+  const mt=tex(64,64,(g,w,h)=>{g.clearRect(0,0,w,h);g.strokeStyle='rgba(22,24,28,1)';g.lineWidth=4;g.strokeRect(0,0,w,h);g.fillStyle='rgba(22,24,28,1)';[[0,0],[w,0],[0,h],[w,h]].forEach(([x,y])=>{g.beginPath();g.arc(x,y,5,0,7);g.fill()})},nw/.045,.9/.045);
+  const net=add(ng,new T.MeshStandardMaterial({map:mt,transparent:true,alphaTest:.1,side:T.DoubleSide,roughness:.95,depthWrite:false}),0,.45+.03,0);
+  net.customDepthMaterial=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,map:mt,alphaTest:.5,side:T.DoubleSide});
+  const white=std('#f3f3f0',.45),metal=std('#24282d',.35,{metalness:.65}),cord=std('#16181b',.8);
+  // stitched headband following the sag, side bindings, bottom cord
+  const N=28;for(let i=0;i<N;i++){const x1=-half+nw*i/N,x2=-half+nw*(i+1)/N,y1=sag(x1),y2=sag(x2),b=add(new T.BoxGeometry(nw/N+.004,.055,.022),white,(x1+x2)/2,(y1+y2)/2-.027,0);b.rotation.z=Math.atan2(y2-y1,x2-x1)}
+  [-1,1].forEach(sd=>{add(new T.BoxGeometry(.045,.9,.02),white,sd*(half-.022),.47,0)});
+  const bc=add(new T.CylinderGeometry(.007,.007,nw,8),cord,0,.035,0);bc.rotation.z=Math.PI/2;
+  // centre strap with ground anchor
+  add(new T.BoxGeometry(.05,.84,.014),white,0,.44,0);add(new T.BoxGeometry(.09,.02,.07),metal,0,.01,0);
+  // posts: base plate, tube, cap, tension crank
+  [-1,1].forEach(sd=>{const x=sd*(half+.045);
+    add(new T.BoxGeometry(.24,.015,.24),metal,x,.008,0);add(new T.CylinderGeometry(.038,.042,1.0,18),metal,x,.5,0);add(new T.SphereGeometry(.043,16,10),metal,x,1.0,0);
+    add(new T.CylinderGeometry(.008,.008,.95,6),cord,x-sd*.03,.47,0);
+    if(sd>0){const a=add(new T.BoxGeometry(.012,.012,.12),metal,x+.05,.72,.05);add(new T.CylinderGeometry(.012,.012,.06,8),std('#c9302c',.5),x+.05,.69,.11)}
+  });
+}
+function buildFence(){
+  const FX=W/2+SX,FZ=L/2+SZ,H=3.05;
+  const link=tex(32,32,(g,w,h)=>{g.clearRect(0,0,w,h);g.strokeStyle='rgba(150,158,166,1)';g.lineWidth=2;g.beginPath();g.moveTo(0,h/2);g.lineTo(w/2,0);g.lineTo(w,h/2);g.lineTo(w/2,h);g.closePath();g.stroke()});
+  const ws=tex(512,128,(g,w,h)=>{g.fillStyle='#1a2533';g.fillRect(0,0,w,h);for(let y=0;y<h;y+=3){g.fillStyle=`rgba(255,255,255,${.012+Math.random()*.012})`;g.fillRect(0,y,w,1)}g.fillStyle='rgba(255,255,255,.75)';for(let x=16;x<w;x+=64){g.beginPath();g.arc(x,8,3,0,7);g.fill();g.beginPath();g.arc(x,h-8,3,0,7);g.fill()}g.strokeStyle='rgba(255,255,255,.18)';g.lineWidth=2;g.strokeRect(3,3,w-6,h-6);grain(g,w,h,8)});
+  const post=std('#454b52',.4,{metalness:.7}),rail=std('#5a6067',.4,{metalness:.7});
+  const wall=(x1,z1,x2,z2,wind)=>{const len=Math.hypot(x2-x1,z2-z1),ang=Math.atan2(z2-z1,x2-x1),cxm=(x1+x2)/2,czm=(z1+z2)/2;
+    const t=link.clone();t.needsUpdate=true;t.repeat.set(len/.06,H/.06);
+    const m=add(new T.PlaneGeometry(len,H),new T.MeshStandardMaterial({map:t,transparent:true,alphaTest:.3,side:T.DoubleSide,roughness:.45,metalness:.5}),cxm,H/2,czm,null,false);m.rotation.y=-ang;
+    if(wind){const wt=ws.clone();wt.needsUpdate=true;wt.wrapS=T.RepeatWrapping;wt.repeat.set(len/8,1);const w=add(new T.PlaneGeometry(len,1.85),std('#ffffff',.95,{map:wt,side:T.DoubleSide}),cxm,1.0,czm,null,false);w.rotation.y=-ang;w.translateZ(.03)}
+    const n=Math.max(1,Math.round(len/3));for(let i=0;i<=n;i++){const f=i/n,x=x1+(x2-x1)*f,z=z1+(z2-z1)*f;add(new T.CylinderGeometry(.04,.045,H,10),post,x,H/2,z);add(new T.SphereGeometry(.05,10,8,0,Math.PI*2,0,Math.PI/2),post,x,H,z)}
+    [[H-.02,.024],[.06,.01]].forEach(([y,r])=>{const c=add(new T.CylinderGeometry(r,r,len,8),rail,cxm,y,czm,null,false);c.rotation.z=Math.PI/2;c.rotation.y=-ang});};
+  wall(-FX,-FZ,FX,-FZ,true);wall(-FX,-FZ,-FX,FZ,true);wall(FX,-FZ,FX,FZ,true);
+  wall(-FX,FZ,-FX+1.6,FZ,false);wall(FX-1.6,FZ,FX,FZ,false);
+}
+function buildSurroundings(){
+  const FX=W/2+SX,FZ=L/2+SZ;
+  let seed=11;const r=()=>(seed=(seed*16807)%2147483647)/2147483647;
+  // light poles with fixtures
+  const pole=std('#4a5058',.45,{metalness:.6}),lampF=std('#dfe3e6',.3,{emissive:'#fff8dc',emissiveIntensity:.35});
+  [[-FX-1.4,-FZ-1.4],[FX+1.4,-FZ-1.4],[-FX-1.4,0],[FX+1.4,0]].forEach(([x,z])=>{add(new T.CylinderGeometry(.08,.15,9,8),pole,x,4.5,z);const arm=add(new T.BoxGeometry(1.1,.07,.07),pole,x-Math.sign(x)*.5,8.9,z);add(new T.BoxGeometry(.75,.22,.45),lampF,x-Math.sign(x)*1,8.8,z).rotation.z=Math.sign(x)*.25});
+  // trees: broadleaf clusters and Pacific conifers
+  const bark=std('#5a4432',.95),leaf=['#4b7837','#5b8a3e','#3f6834','#6d9346','#557f3a'].map(c=>std(c,.9,{flatShading:true})),fir=['#2f4f33','#355c3a','#29452e'].map(c=>std(c,.9,{flatShading:true}));
+  for(let i=0;i<90;i++){
+    const a=-Math.PI*.97+r()*Math.PI*1.3,d=17+r()*38,x=Math.cos(a)*d*1.15,z=Math.sin(a)*d-3;
+    if(z>FZ-1||Math.abs(x)<FX+2&&z>-FZ-2)continue;const s=.8+r()*.9;
+    if(r()<.4){add(new T.CylinderGeometry(.12*s,.2*s,1.2*s,7),bark,x,.6*s,z);for(let k=0;k<3;k++)add(new T.ConeGeometry((1.9-k*.5)*s,(2.6-k*.3)*s,8),fir[(i+k)%3],x,(1.6+k*1.5)*s,z)}
+    else{add(new T.CylinderGeometry(.16*s,.26*s,2.6*s,8),bark,x,1.3*s,z);for(let k=0;k<4;k++){const c=add(new T.IcosahedronGeometry((1.2+r()*.8)*s,1),leaf[(i+k)%5],x+(r()-.5)*1.6*s,(3+r()*1.4)*s,z+(r()-.5)*1.6*s);c.scale.y=.9+r()*.3}}
+  }
+  // shrubs along the outside of the fence
+  for(let i=0;i<26;i++){const side=i%3,x=side===0?-FX+(i/26)*2*FX:side===1?-FX-1.3:FX+1.3,z=side===0?-FZ-1.3:-FZ+r()*FZ*1.6;add(new T.IcosahedronGeometry(.5+r()*.4,1),leaf[i%5],x,.35,z).scale.y=.75}
+  // wooden bench with a bag and a water bottle
+  const wood=std('#9a6b43',.75),steel=std('#3c4147',.4,{metalness:.6});const bx=W/2+2.5,bz=1.6;
+  for(let k=0;k<3;k++)add(new T.BoxGeometry(.11,.035,1.8),wood,bx-.12+k*.12,.46,bz);for(let k=0;k<2;k++)add(new T.BoxGeometry(.035,.12,1.8),wood,bx+.2,.62+k*.14,bz);
+  [-.75,.75].forEach(o=>{add(new T.BoxGeometry(.4,.46,.04),steel,bx,.23,bz+o);add(new T.BoxGeometry(.04,.36,.04),steel,bx+.2,.62,bz+o)});
+  add(new T.BoxGeometry(.32,.24,.55),std('#1f2a3a',.85),bx-.02,.6,bz+.35);add(new T.CylinderGeometry(.035,.035,.22,12),std('#3aa0d8',.3),bx-.05,.59,bz-.4);
+  // ball basket by the post
+  add(new T.CylinderGeometry(.2,.17,.45,14,1,true),std('#2b2f35',.6,{metalness:.4,side:T.DoubleSide}),W/2+1.6,.23,-.5);
+  for(let k=0;k<7;k++)add(new T.SphereGeometry(.037,10,8),std('#e2f23a',.5),W/2+1.6+(r()-.5)*.22,.42+r()*.04,-.5+(r()-.5)*.22);
+  // North Shore style mountains with snow caps
+  const rock=std('#5f7389',.95,{flatShading:true}),snow=std('#eef2f5',.8,{flatShading:true});
+  for(let i=0;i<11;i++){const x=-300+i*60+(r()-.5)*30,z=-230-r()*90,hgt=45+r()*60,rad=55+r()*45,m=add(new T.ConeGeometry(rad,hgt,7+Math.floor(r()*3)),rock,x,hgt/2-2,z,null,false);m.rotation.y=r()*3;const s=add(new T.ConeGeometry(rad*.3,hgt*.3,7),snow,x,hgt*.85-2,z,null,false);s.rotation.y=m.rotation.y}
+  // soft clouds
+  const cloudT=tex(256,128,(g,w,h)=>{g.clearRect(0,0,w,h);for(let i=0;i<14;i++){const x=40+Math.random()*176,y=50+Math.random()*40,rr=20+Math.random()*34,gr=g.createRadialGradient(x,y,0,x,y,rr);gr.addColorStop(0,'rgba(255,255,255,.85)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(x-rr,y-rr,2*rr,2*rr)}});
+  for(let i=0;i<12;i++){const sp=new T.Sprite(new T.SpriteMaterial({map:cloudT,transparent:true,depthWrite:false,fog:false,opacity:.8+r()*.2}));sp.position.set(-320+r()*640,70+r()*70,-160-r()*260);const s=70+r()*80;sp.scale.set(s,s/2,1);scene.add(sp)}
+}
+function lathe(pts,seg=28){return new T.LatheGeometry(pts.map(([r,y])=>new T.Vector2(r,y)),seg)}
+function paddleGeo(){
+  const x0=-.1,x1=.1,y0=-.41,y1=-.13,r=.055,c=.02,s=new T.Shape();
+  s.moveTo(x0+r,y0);s.lineTo(x1-r,y0);s.quadraticCurveTo(x1,y0,x1,y0+r);s.lineTo(x1,y1-c);s.quadraticCurveTo(x1,y1,x1-c,y1);
+  s.lineTo(x0+c,y1);s.quadraticCurveTo(x0,y1,x0,y1-c);s.lineTo(x0,y0+r);s.quadraticCurveTo(x0,y0,x0+r,y0);
+  const g=new T.ExtrudeGeometry(s,{depth:.011,bevelEnabled:true,bevelThickness:.004,bevelSize:.006,bevelSegments:2,curveSegments:10});g.translate(0,0,-.0055);return g;
+}
+function makePlayer(o){
+  const g=new T.Group(),skin=std(o.skin,.6),shirt=std(o.shirt,.88),shorts=std(o.shorts,.9),white=std('#f2f2ef',.7),sole=std('#2b2e33',.85),hairM=std(o.hair,.85),ink=std('#141414',.35);
+  const C=(a,b,h,n=18)=>new T.CylinderGeometry(a,b,h,n),S=(r,a=18,b=14)=>new T.SphereGeometry(r,a,b);
+  const pelvis=new T.Group();pelvis.position.y=.95;g.add(pelvis);
+  add(lathe([[0,-.13],[.15,-.13],[.172,-.07],[.18,.02],[.172,.1],[0,.1]]),shorts,0,0,0,pelvis).scale.z=.74;
+  const legs=[-1,1].map(sd=>{
+    const hip=new T.Group();hip.position.set(sd*.095,-.05,0);pelvis.add(hip);
+    add(C(.102,.094,.2),shorts,0,-.09,0,hip);
+    add(C(.08,.058,.44),skin,0,-.22,0,hip);
+    const knee=new T.Group();knee.position.y=-.44;hip.add(knee);
+    add(S(.058),skin,0,0,0,knee);add(C(.056,.039,.42),skin,0,-.21,0,knee);add(C(.044,.042,.1),white,0,-.37,0,knee);
+    const ank=new T.Group();ank.position.y=-.43;knee.add(ank);
+    add(S(.062,18,10),white,0,-.012,.035,ank).scale.set(.88,.62,2.05);
+    add(new T.BoxGeometry(.098,.022,.27),sole,0,-.045,.035,ank);
+    return{hip,knee,ank};
+  });
+  const spine=new T.Group();spine.position.y=.09;pelvis.add(spine);
+  add(lathe([[.158,0],[.166,.1],[.183,.22],[.2,.31],[.2,.36],[.175,.405],[.115,.435],[.055,.45],[0,.45]]),shirt,0,0,0,spine).scale.z=.63;
+  add(C(.047,.052,.1),skin,0,.47,0,spine);
+  const head=new T.Group();head.position.y=.585;spine.add(head);
+  add(S(.104,26,20),skin,0,0,0,head).scale.set(.9,1.12,1.02);
+  [-1,1].forEach(sd=>add(S(.026,10,8),skin,sd*.093,-.005,-.005,head).scale.set(.45,1,.8));
+  const nose=add(new T.ConeGeometry(.015,.04,10),skin,0,-.008,.1,head);nose.rotation.x=Math.PI/2;
+  [-1,1].forEach(sd=>{add(S(.013,10,8),white,sd*.034,.022,.088,head,false);add(S(.0065,8,6),ink,sd*.034,.022,.1,head,false);add(new T.BoxGeometry(.032,.007,.012),hairM,sd*.035,.046,.093,head,false)});
+  add(new T.BoxGeometry(.036,.006,.01),std('#9c4f45',.6),0,-.052,.093,head,false);
+  if(o.cap){
+    const capM=std(o.cap,.75);
+    add(new T.SphereGeometry(.112,26,12,0,Math.PI*2,0,Math.PI*.5),capM,0,.03,0,head).scale.set(.95,1,1.02);
+    add(new T.CylinderGeometry(.125,.125,.01,26,1,false,-Math.PI/2,Math.PI),capM,0,.032,.045,head).scale.z=1.15;
+    add(new T.BoxGeometry(.1,.026,.012),ink,0,.022,.102,head,false);
+    add(S(.06,14,10),hairM,0,-.02,-.1,head).scale.set(.8,.9,.7);add(S(.04,12,8),hairM,0,-.09,-.13,head);add(S(.03,10,8),hairM,0,-.15,-.12,head);
+  }else{
+    add(new T.SphereGeometry(.114,26,16,0,Math.PI*2,0,Math.PI*.6),hairM,0,.012,-.008,head).scale.set(.92,1.12,1.04);
+  }
+  const arms=[-1,1].map(sd=>{
+    const sh=new T.Group();sh.position.set(sd*.205,.385,0);spine.add(sh);
+    add(S(.066),shirt,0,0,0,sh);add(C(.068,.058,.15),shirt,0,-.07,0,sh);add(C(.05,.041,.28),skin,0,-.14,0,sh);
+    const el=new T.Group();el.position.y=-.28;sh.add(el);add(S(.042),skin,0,0,0,el);add(C(.041,.031,.25),skin,0,-.125,0,el);
+    const wr=new T.Group();wr.position.y=-.25;el.add(wr);add(S(.04,12,10),skin,0,-.035,0,wr).scale.set(.85,1.25,.8);
+    return{sh,el,wr,sd};
+  });
+  const R=arms[0],face=std(o.paddle,.38,{emissive:'#e4f53b',emissiveIntensity:0});
+  const pg=new T.Group();pg.position.y=-.01;R.wr.add(pg);
+  add(C(.017,.019,.14,12),std('#2f3237',.95),0,-.06,0,pg);
+  const pf=new T.Mesh(paddleGeo(),[face,std('#15171a',.5)]);pf.castShadow=true;pg.add(pf);
+  scene.add(g);
+  return{g,pelvis,spine,head,legs,R,L:arms[1],pm:face,ph:0,lx:null,ly:null,vx:0,vy:0,yaw:0};
+}
+function animPlayer(m,p,dt,me){
+  m.g.position.copy(V(p.x,p.y,0));
+  let vx=0,vy=0;if(m.lx!=null&&dt>0){vx=(p.x-m.lx)/dt;vy=(p.y-m.ly)/dt}m.lx=p.x;m.ly=p.y;
+  const k=Math.min(1,dt*12);m.vx+=(vx-m.vx)*k;m.vy+=(vy-m.vy)*k;
+  const sp=Math.hypot(m.vx,m.vy),amp=Math.min(1,sp/3.4),fwd=me?-m.vy:m.vy,side=me?m.vx:-m.vx,lat=Math.abs(side)>Math.abs(fwd)*1.2;
+  m.ph+=Math.min(sp,6)*dt*(lat?7.5:5.4);
+  const stp=Math.floor(m.ph/Math.PI);if(stp!==m.stp){m.stp=stp;if(amp>.25)sfx.step(amp,me)}
+  m.sq=Math.max(0,(m.sq||0)-dt);m.pt=(m.pt||0)+dt;
+  if(m.pt>.22){m.pt=0;if(sp>1.8&&m.pvx!=null){const d=(m.vx*m.pvx+m.vy*m.pvy)/(sp*(Math.hypot(m.pvx,m.pvy)||1));if(d<.1&&m.sq<=0&&Math.random()<.7){sfx.squeak(me);m.sq=.8}}m.pvx=m.vx;m.pvy=m.vy}
+  // turn body and head toward the ball
+  const base=me?Math.PI:0;let want=0;
+  if(st.phase!=='intro'){let d=Math.atan2(ball.x-p.x,ball.y-p.y)-base;d=Math.atan2(Math.sin(d),Math.cos(d));want=clamp(d,-.8,.8)}
+  m.yaw+=(want-m.yaw)*Math.min(1,dt*6);
+  m.g.rotation.y=base+m.yaw*.3;
+  // legs: athletic ready stance, run or side-shuffle
+  let reach=0;
+  m.legs.forEach((l,i)=>{
+    const s=Math.sin(m.ph+i*Math.PI),sg=i?1:-1;
+    if(lat&&amp>.15){l.hip.rotation.x=-.32;l.hip.rotation.z=sg*(.1+Math.max(0,s)*.22*amp);l.knee.rotation.x=.6+Math.max(0,-s)*.35*amp}
+    else{l.hip.rotation.z=sg*.07;l.hip.rotation.x=-.32*(1-amp)+s*.72*amp;l.knee.rotation.x=.6*(1-amp)+(.2+Math.max(0,s)*1.15)*amp}
+    l.ank.rotation.x=-(l.hip.rotation.x+l.knee.rotation.x)*.85;
+    reach=Math.max(reach,(.44*Math.cos(l.hip.rotation.x)+.43*Math.cos(l.hip.rotation.x+l.knee.rotation.x))*Math.cos(l.hip.rotation.z));
+  });
+  m.pelvis.position.y=.05+.057+reach+Math.abs(Math.sin(m.ph))*.035*amp;
+  m.spine.rotation.x=.2+amp*.14;
+  // free arm swings for balance
+  const L=m.L;L.sh.rotation.x=-.4-Math.sin(m.ph)*.7*amp*(lat?.3:1);L.sh.rotation.z=L.sd*.28;L.el.rotation.x=-1.05;
+  // paddle arm: ready, backswing, swing through
+  const R=m.R,soft=me&&you.kind==='dink';let sx=-.55,rz=R.sd*.35,ez=-1.25,wx=.35,tw=0;
+  if(p.sw>0){const t=1-p.sw/.25,e=t*t*(3-2*t),b=soft?.3:.8,f=soft?-1.1:-1.9;sx=b+(f-b)*e;rz=R.sd*(.7-.55*e);ez=-.55+.2*e;wx=-.2+.6*e;tw=R.sd*.45*(1-2*e)*(soft?.5:1)}
+  else if(p.arm>0){sx=soft?.3:.8;rz=R.sd*.7;ez=-.55;wx=-.2;tw=R.sd*(soft?.22:.45)}
+  R.sh.rotation.x=sx;R.sh.rotation.z=rz;R.el.rotation.x=ez;R.wr.rotation.x=wx;
+  m.spine.rotation.y=m.yaw*.45+tw;
+  const dist=Math.hypot(ball.x-p.x,ball.y-p.y)||1;m.head.rotation.y=m.yaw*.35;m.head.rotation.x=clamp(-Math.atan2(ball.z-1.65,dist)*.6,-.4,.5);
+  m.pm.emissiveIntensity=p.arm>0?.5:0;
+}
+const tags={};
+['you','ai','hint','pause'].forEach(k=>{const d=document.createElement('div');d.className='tag t-'+k;wrap.appendChild(d);tags[k]=d});
+tags.you.textContent='You';tags.ai.textContent='Coach Pip';tags.pause.textContent='Paused · press P';
+function place(el,v,show){if(!show){el.style.display='none';return}const p=v.clone().project(camera);if(p.z>1){el.style.display='none';return}el.style.display='block';const w=cv.clientWidth,h=cv.clientHeight;el.style.transform=`translate(${(p.x+1)/2*w}px,${(1-p.y)/2*h}px) translate(-50%,-50%)`}
+let lastT=performance.now();
+function draw(){
+  if(!renderer)return;
+  const now=performance.now(),dt=Math.min(.05,(now-lastT)/1000);lastT=now;
+  animPlayer(youM,you,dt,true);animPlayer(aiM,ai,dt,false);
+  const show=st.phase!=='intro';ballM.visible=ballSh.visible=show;
+  ballM.position.copy(V(ball.x,ball.y,Math.max(.065,ball.z)));ballM.rotation.x+=ball.vy*dt*4;ballM.rotation.z-=ball.vx*dt*4;
+  ballSh.position.set(ball.x-W/2,.006,ball.y-NET);const sc=1+ball.z*.35;ballSh.scale.set(sc,sc,1);ballSh.material.opacity=1/(1+ball.z*.9);
+  const inK=you.y<KY+.05&&st.phase==='rally';kitchM.material.opacity=inK?(st.shot+1>=4?.4:.14):0;kitchM.material.color.set(inK&&st.shot+1>=4?'#ff6a4d':'#ffffff').convertSRGBToLinear();
+  if(st.phase==='serve'){const x0=serverX(st.server)>W/2?0:W/2,y0=st.server==='you'?0:KY;boxM.position.copy(V(x0+W/4,y0+(L/2-K)/2,.004));boxM.material.opacity=.26}else boxM.material.opacity=0;
+  const showAim=!!you.aim&&(st.phase==='rally'||st.phase==='serve'&&st.server==='you');aimM.visible=showAim;
+  if(showAim){aimM.position.copy(V(you.aim.x,you.aim.y,.012));const s=1+Math.sin(now/180)*.06;aimM.scale.set(s,1,s)}
+  const lp=landing();ringM.visible=!!lp;let hint=null;
+  if(lp){const out=isOut(lp);ringM.position.copy(V(lp.x,lp.y,.008));ringM.material.color.set(out?'#ff6a4d':'#e4f53b').convertSRGBToLinear();
+    if(mode==='lesson'&&lp.y>NET&&st.last==='ai'){hint=out?'Landing out: let it go':st.shot+1<=3?'Let it bounce':null;if(hint){tags.hint.textContent=hint;tags.hint.classList.toggle('out',out)}}}
+  // broadcast camera that drifts with you
+  camX+=((you.x-W/2)*.32-camX)*Math.min(1,dt*2.5);
+  camera.position.set(camX,4.4,L/2+6.2);camera.lookAt(camX*.4,0,-.6);
+  renderer.render(scene,camera);
+  place(tags.you,V(you.x,you.y,2.12),show);place(tags.ai,V(ai.x,ai.y,2.12),show);
+  place(tags.hint,lp?V(lp.x,lp.y+.6,0):V(0,0),!!hint);
+  tags.pause.style.display=paused?'block':'none';
+}
+
+/* ---------- loop ---------- */
+let lt=performance.now();
+function frame(t){
+  const dt=Math.min(.033,(t-lt)/1000);lt=t;
+  pumpMsg();st.slow=Math.max(0,st.slow-dt);
+  if(isGuest())guestTick(dt);
+  else if(!paused&&st.phase!=='intro'){
+    const g=dt*pace();
+    if(!mp||hostTick(dt,g)){
+      youUpdate(dt,g);
+      if(!mp&&st.phase==='serve'&&st.server==='ai'){st.timer-=g;if(st.timer<=0)doServe('ai','drive')}
+      if(st.phase==='rally'||st.phase==='dead'||st.phase==='over')physics(g);
+      if(!mp&&(st.phase==='rally'||st.phase==='serve'))aiUpdate(g);
+      if(st.phase==='dead'&&st.auto>0){st.auto-=dt;if(st.auto<=0)setupServe()}
+    }
+  }else if(mp&&st.phase==='intro')hostTick(dt,0);
+  if(mp&&!isGuest())hostSend();
+  chip();draw();requestAnimationFrame(frame);
+}
+
+/* ---------- sizing ---------- */
+function resize(){
+  if(!renderer)return;const full=$('left').classList.contains('full');let w,h;
+  if(full){wrap.style.width='';w=Math.max(280,wrap.clientWidth);h=Math.max(240,wrap.clientHeight);cv.style.height=''}
+  else{const col=$('left').clientWidth,ar=innerWidth<600?.95:1.45;w=Math.max(280,col);h=Math.round(Math.max(300,Math.min(w/ar,innerHeight*.78,860)));cv.style.height=h+'px';wrap.style.width=w+'px'}
+  dpr=Math.min(2,devicePixelRatio||1);renderer.setPixelRatio(dpr);renderer.setSize(w,h,false);
+  camera.aspect=w/h;camera.fov=w/h>=1.4?44:44+(1.4-w/h)*34;camera.updateProjectionMatrix();
+}
+const ro=new ResizeObserver(()=>resize());ro.observe($('left'));ro.observe(wrap);
+
+/* ---------- input ---------- */
+addEventListener('keydown',e=>{
+  if(e.target.tagName==='INPUT'){if(e.key==='Enter'){const a=e.target.id==='pcode'?'join':'start';ov.querySelector(`[data-a=${a}]`)?.click()}return}
+  if(e.target.tagName==='BUTTON'&&(e.key===' '||e.key==='Enter'))return;
+  const k=e.key.length===1?e.key.toLowerCase():e.key;
+  if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();
+  if(k===' '||k==='j')act('drive');else if(k==='k')act('dink');else if(k==='l')act('lob');else if(k==='f')setFull(!$('left').classList.contains('full'));else if(e.key==='Escape'&&$('left').classList.contains('full'))setFull(false);else if(k==='p')togglePause();else if(k==='Enter'&&(st.phase==='dead'||st.phase==='over'||st.phase==='intro'))act('drive');
+  else keys[k]=true;
+});
+addEventListener('keyup',e=>{const k=e.key.length===1?e.key.toLowerCase():e.key;keys[k]=false});
+let down=false;
+function ground(e){if(!renderer)return null;const r=cv.getBoundingClientRect();ray.setFromCamera({x:(e.clientX-r.left)/r.width*2-1,y:-(e.clientY-r.top)/r.height*2+1},camera);const o=ray.ray.origin,d=ray.ray.direction;if(d.y>-1e-4)return null;const t=-o.y/d.y;return{x:o.x+d.x*t+W/2,y:o.z+d.z*t+NET}}
+function pointAt(e,move){const g=ground(e);if(!g)return;if(g.y<NET-.05){you.aim={x:clamp(g.x,-2,W+2),y:clamp(g.y,-2,NET-.05)};return}if(move){manualT=performance.now();you.tx=g.x;you.ty=g.y}}
+cv.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'){pointAt(e,false);if(e.button===1){e.preventDefault();act('lob')}else if(e.button===0)act(e.shiftKey?'lob':'drive');else if(e.button===2)act('dink');return}pointAt(e,true);down=true});
+cv.addEventListener('contextmenu',e=>e.preventDefault());
+let lpx=0,lpy=0;cv.addEventListener('pointermove',e=>{if(Math.abs(e.clientX-lpx)+Math.abs(e.clientY-lpy)>3){lpx=e.clientX;lpy=e.clientY;if(e.pointerType==='mouse'||down)pointAt(e,true)}});
+cv.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')you.aim=null});
+cv.addEventListener('mousedown',e=>{if(e.button===1)e.preventDefault()});
+addEventListener('pointerup',()=>down=false);
+$('bDrive').addEventListener('click',()=>act('drive'));
+$('bDink').addEventListener('click',()=>act('dink'));
+function setMode(m,quiet){if(isGuest()&&!quiet)return;mode=m;$('mLesson').setAttribute('aria-pressed',m==='lesson');$('mMatch').setAttribute('aria-pressed',m==='match');
+  if(!quiet&&st.phase!=='intro')say(m==='lesson'?'Lesson mode: you run to the ball automatically, so just click to hit. Slower ball, landing hints, and I’ll stop illegal volleys.':'Match mode: full speed, and every fault counts. Good luck!')}
+$('mLesson').addEventListener('click',()=>setMode('lesson'));
+$('mMatch').addEventListener('click',()=>setMode('match'));
+$('bSound').addEventListener('click',e=>{sound=!sound;e.currentTarget.setAttribute('aria-pressed',sound);e.currentTarget.textContent=sound?'Sound on':'Sound off';if(audio())sfxBus.gain.setTargetAtTime(sound?1:0,ac.currentTime,.05)});
+$('bMusic').addEventListener('click',e=>{music=!music;e.currentTarget.setAttribute('aria-pressed',music);e.currentTarget.textContent=music?'Music on':'Music off';if(audio())musBus.gain.setTargetAtTime(music?.2:0,ac.currentTime,.1)});
+function setFull(f){$('left').classList.toggle('full',f);$('bFull').textContent=f?'Exit full screen':'Full screen';document.body.style.overflow=f?'hidden':'';
+  try{if(f&&!document.fullscreenElement&&document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{});if(!f&&document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(err){}
+  requestAnimationFrame(resize)}
+$('bFull').addEventListener('click',()=>setFull(!$('left').classList.contains('full')));
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&$('left').classList.contains('full'))setFull(false)});
+$('bLob').addEventListener('click',()=>act('lob'));
+function togglePause(){if(st.phase==='intro'||mp)return;paused=!paused;$('bPause').textContent=paused?'Resume':'Pause'}
+$('bPause').addEventListener('click',togglePause);
+$('bLeave').addEventListener('click',leaveGame);
+$('bReveal').addEventListener('click',e=>{reveal=!reveal;e.currentTarget.textContent=reveal?'Hide locked rules':'Show all rules';renderRules()});
+
+/* ---------- boot ---------- */
+function boot(d){
+  d=d||{};
+  if(Array.isArray(d.learned))d.learned.forEach(i=>byId[i]&&st.learned.add(i));
+  if(d.mode==='match')setMode('match');
+  try{buildScene()}catch(e){say('3D graphics could not start in this browser. Try another browser with WebGL turned on.')}
+  renderRules();resize();board();
+  const resume=d.sc&&(d.sc.you||d.sc.ai);
+  if(resume){st.sc={you:d.sc.you|0,ai:d.sc.ai|0};st.server=d.server==='ai'?'ai':'you'}
+  introCard();
+  try{const u=window.claude?.use?.('room');if(u)u.then(r=>{roomNS=r||null;liveStatus()},()=>{roomNS=null;liveStatus()});else roomNS=null}catch(e){roomNS=null}
+  requestAnimationFrame(frame);
+}
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>mp?{}:({sc:st.sc,server:st.server,learned:[...st.learned],mode}));
+hot?.ready?hot.ready(boot):boot(hot?.data??{});
+}
+</script>
+</body>
+</html>
