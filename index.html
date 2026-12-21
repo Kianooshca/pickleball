@@ -304,7 +304,7 @@ function setupServe(){
   st.phase='serve';st.shot=0;st.b=0;st.last=null;ball.live=false;ov.classList.remove('show');if(mp)mp.card=null;
   const sv=st.server,x=serverX(sv),even=st.sc[sv]%2===0,side=even?'right':'left';
   if(sv==='you'){you.x=x;you.y=L+.35;ai.x=W-x;ai.y=-.3}else{ai.x=x;ai.y=-.35;you.x=W-x;you.y=L+.3}
-  you.tx=null;you.arm=0;holdBall();board();
+  you.tx=null;you.ty=null;you.mvx=you.mvy=0;you.arm=0;you.charging=false;manualT=-9;holdBall();board();
   const gp=(st.sc.you>=10||st.sc.ai>=10)?' Game point territory: first to 11, but you must win by 2.':'';
   if(mp)say(`${nm(sv)} to serve from the ${side} · ${st.sc[sv]}–${st.sc[other(sv)]}${st.sc.you>=10||st.sc.ai>=10?' · game point territory':''}`,null,true);
   else if(sv==='you')say(`Your serve. Your score is ${st.sc.you}, which is ${even?'even':'odd'}, so you serve from the ${side}. Point at the highlighted box to aim, then click to serve.${gp}`,st.points?null:'serve',true);
@@ -339,7 +339,7 @@ function doServe(who,kind,pw=.35){
   const dist=Math.hypot(tx-ball.x,ty-ball.y);
   st.shot=1;st.last=who;st.b=0;st.phase='rally';
   launch(tx,ty,kind==='lob'?1.15+dist*.05:(.5+dist*.05)*(1.15-.5*pw)*(kind==='slice'?1.1:1),false,kind==='slice'?-.8:kind==='dink'?0:.4);
-  const sp=who==='you'?you:ai;sp.sw=.25;sp.lk=kind;sfx.hit(kind,pw);
+  const sp=who==='you'?you:ai;sp.sw=.25;sp.lk=kind;sfx.hit(kind,pw);if(who==='you'){you.tx=null;you.mvx=you.mvy=0}
   if((who==='you'||mp)&&kind==='dink')say('A soft serve. Watch where it lands.');
 }
 function hit(who,kind,err,spread){
@@ -1160,7 +1160,7 @@ addEventListener('keydown',e=>{
 addEventListener('keyup',e=>{const k=e.key.length===1?e.key.toLowerCase():e.key;keys[k]=false;if([' ','j','k','l','q'].includes(k))release()});
 let down=false;
 function ground(e){if(!renderer)return null;const r=cv.getBoundingClientRect();ray.setFromCamera({x:(e.clientX-r.left)/r.width*2-1,y:-(e.clientY-r.top)/r.height*2+1},camera);const o=ray.ray.origin,d=ray.ray.direction;if(d.y>-1e-4)return null;const t=-o.y/d.y;return{x:o.x+d.x*t+W/2,y:o.z+d.z*t+NET}}
-function pointAt(e,move){const g=ground(e);if(!g)return;if(g.y<NET-.05){you.aim={x:clamp(g.x,-2,W+2),y:clamp(g.y,-2,NET-.05)};return}if(move){manualT=performance.now();you.tx=g.x;you.ty=g.y}}
+function pointAt(e,move){const g=ground(e);if(!g)return;if(g.y<NET-.05){you.aim={x:clamp(g.x,-2,W+2),y:clamp(g.y,-2,NET-.05)};return}if(move&&st.phase==='rally'){manualT=performance.now();you.tx=g.x;you.ty=g.y}}
 cv.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'){pointAt(e,false);if(e.button===1){e.preventDefault();press('lob')}else if(e.button===0)press(e.shiftKey?'lob':e.ctrlKey||e.altKey?'slice':'drive');else if(e.button===2)press('dink');return}pointAt(e,true);down=true});
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 let lpx=0,lpy=0;cv.addEventListener('pointermove',e=>{if(Math.abs(e.clientX-lpx)+Math.abs(e.clientY-lpy)>3){lpx=e.clientX;lpy=e.clientY;if(e.pointerType==='mouse'||down)pointAt(e,true)}});
