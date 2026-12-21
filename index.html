@@ -183,7 +183,7 @@ kbd{font:600 13px Barlow,sans-serif;border:1px solid rgba(255,255,255,.35);borde
   </aside>
   <aside class="drawer glass help" id="help" aria-label="How to play">
     <div class="dh"><h2>How to play</h2><button class="x" data-close="help" aria-label="Close help">×</button></div>
-    <h3>Aim and move</h3><ul><li>Point at your opponent’s side: a white ring shows where your shot goes.</li><li>Your player only moves when you press the arrow keys or WASD. The mouse just aims. On a touch screen, drag on your side to move.</li><li>Keys: <kbd>←</kbd><kbd>↑</kbd><kbd>→</kbd><kbd>↓</kbd> or <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>.</li></ul>
+    <p style="opacity:.6;font-size:12px;margin:0 0 6px">Version 2.4 · keyboard-only movement</p><h3>Aim and move</h3><ul><li>Point at your opponent’s side: a white ring shows where your shot goes.</li><li>Your player only moves when you press the arrow keys or WASD. The mouse just aims. On a touch screen, drag on your side to move.</li><li>Keys: <kbd>←</kbd><kbd>↑</kbd><kbd>→</kbd><kbd>↓</kbd> or <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>.</li></ul>
     <h3>Hit</h3><ul><li>Left click <b>Drive</b>, right click <b>Dink</b>, middle click <b>Lob</b>.</li><li><b>Curve the ball</b>: hold <kbd>Shift</kbd> + <kbd>←</kbd> or <kbd>→</kbd> while you hit. The ball bends left or right in the air, lands on your aim, then kicks a little the same way. Works on serves too.</li><li>Keys: <kbd>Space</kbd>/<kbd>J</kbd> Drive, <kbd>K</kbd> Dink, <kbd>L</kbd> Lob.</li><li>Click when the green <b>Hit now</b> label appears over your player.</li><li><b>Hold</b> the button for more power: the meter over your player fills up. Quick clicks are controlled, full power is fast but riskier.</li><li><b>Slice</b> (Ctrl+click or <kbd>Q</kbd>): stays low and skids after the bounce. Drives have topspin, so they dip.</li><li><b>Smash</b>: hit a high ball near you and it becomes an overhead smash automatically.</li><li><b>Speed</b> in the menu sets the overall ball speed.</li></ul>
     <h3>Scoring</h3><ul><li>Only the <b>server</b> can score. Win a rally while serving: +1 point.</li><li>Win a rally while receiving: <b>side out</b>. No point, but you take over the serve.</li><li>The middle number is the <b>call</b>, server’s score first. The names show each player’s own score.</li><li>First to 11, win by 2.</li></ul>
     <h3>Modes</h3><ul><li><b>Lesson</b>: slower ball, landing hints, and the coach stops illegal volleys. You always move your own player.</li><li><b>Match</b>: full speed, you move yourself, every fault counts.</li></ul>
@@ -1336,21 +1336,22 @@ const ro=new ResizeObserver(()=>resize());ro.observe($('left'));ro.observe(wrap)
 addEventListener('keydown',e=>{
   if(e.target.tagName==='INPUT'){if(e.key==='Enter'){const a=e.target.id==='pcode'?'join':pendingCode?'joinlink':'start';ov.querySelector(`[data-a=${a}]`)?.click()}return}
   if(e.target.tagName==='BUTTON'&&(e.key===' '||e.key==='Enter'))return;
+  if(e.metaKey||e.ctrlKey&&e.key!=='Control'||e.key==='Meta'){clearKeys();return}
   const k=e.key.length===1?e.key.toLowerCase():e.key;
   if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();
   const SK={' ':'drive',j:'drive',k:'dink',l:'lob',q:'slice'};if(SK[k]){if(!e.repeat)press(SK[k])}else if(k==='f')setFull(!isFull());else if(k==='r')drawer('rules');else if(k==='h')drawer('help');else if(e.key==='Escape'){drawer('rules',false);drawer('help',false);drawer('gear',false)}else if(k==='p')togglePause();else if(k==='Enter'&&(st.phase==='dead'||st.phase==='over'||st.phase==='intro'))act('drive');
   else keys[k]=true;
 });
-addEventListener('keyup',e=>{const k=e.key.length===1?e.key.toLowerCase():e.key;keys[k]=false;if(!e.shiftKey)keys.Shift=false;if([' ','j','k','l','q'].includes(k))release()});
+addEventListener('keyup',e=>{if(e.key==='Meta'){clearKeys();return}const k=e.key.length===1?e.key.toLowerCase():e.key;keys[k]=false;if(!e.shiftKey)keys.Shift=false;if([' ','j','k','l','q'].includes(k))release()});
 let down=false;
 function ground(e){if(!renderer)return null;const r=cv.getBoundingClientRect();ray.setFromCamera({x:(e.clientX-r.left)/r.width*2-1,y:-(e.clientY-r.top)/r.height*2+1},camera);const o=ray.ray.origin,d=ray.ray.direction;if(d.y>-1e-4)return null;const t=-o.y/d.y;return{x:o.x+d.x*t+W/2,y:o.z+d.z*t+NET}}
-function pointAt(e,move){const g=ground(e);if(!g)return;if(g.y<NET-.05){you.aim={x:clamp(g.x,-2,W+2),y:clamp(g.y,-2,NET-.05)};return}if(move&&e.pointerType!=='mouse'&&st.phase==='rally'){manualT=performance.now();you.tx=g.x;you.ty=g.y}}
-cv.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'){pointAt(e,false);if(e.button===1){e.preventDefault();press('lob')}else if(e.button===0)press(e.ctrlKey||e.altKey?'slice':'drive');else if(e.button===2)press('dink');return}pointAt(e,true);down=true});
+function pointAt(e,move){const g=ground(e);if(!g)return;if(g.y<NET-.05){you.aim={x:clamp(g.x,-2,W+2),y:clamp(g.y,-2,NET-.05)};return}if(move&&e.pointerType==='touch'&&down&&st.phase==='rally'){manualT=performance.now();you.tx=g.x;you.ty=g.y}}
+cv.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch'){pointAt(e,false);if(e.button===1){e.preventDefault();press('lob')}else if(e.button===0)press(e.ctrlKey||e.altKey?'slice':'drive');else if(e.button===2)press('dink');return}pointAt(e,true);down=true});
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 let lpx=0,lpy=0;cv.addEventListener('pointermove',e=>{if(Math.abs(e.clientX-lpx)+Math.abs(e.clientY-lpy)>3){lpx=e.clientX;lpy=e.clientY;if(e.pointerType==='mouse'||down)pointAt(e,true)}});
 cv.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')you.aim=null});
 cv.addEventListener('mousedown',e=>{if(e.button===1)e.preventDefault()});
-addEventListener('pointerup',e=>{down=false;if(e.pointerType==='mouse')release()});addEventListener('blur',()=>{release();for(const k in keys)keys[k]=false});
+addEventListener('pointerup',e=>{down=false;you.tx=null;if(e.pointerType!=='touch')release()});const clearKeys=()=>{for(const k in keys)keys[k]=false;you.tx=null};addEventListener('blur',()=>{release();clearKeys()});document.addEventListener('visibilitychange',clearKeys);cv.addEventListener('pointerleave',()=>{if(!down)you.tx=null});
 [['bDrive','drive'],['bDink','dink'],['bLob','lob'],['bSlice','slice']].forEach(([id,k])=>{const b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();press(k)});['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,release));b.addEventListener('click',e=>{if(e.detail===0){press(k);release()}})});
 function setMode(m,quiet){if(isGuest()&&!quiet)return;mode=m;$('mLesson').setAttribute('aria-pressed',m==='lesson');$('mMatch').setAttribute('aria-pressed',m==='match');
   if(!quiet&&st.phase!=='intro')say(m==='lesson'?'Lesson mode: slower ball, landing hints, and I’ll stop illegal volleys. Move with the arrow keys or WASD.':'Match mode: full speed, and every fault counts. Good luck!')}
