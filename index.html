@@ -41,7 +41,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 .mid b{font:700 20px/1.1 'Barlow Condensed',sans-serif}
 .mid small{font-size:12px;opacity:.85}
 .menu{display:none}
-body.mp .seg,body.mp #bRules,body.mp .coach svg{display:none}
+body.mp .seg,body.mp #bRules,body.mp .coach svg,body.guest #bSpeed{display:none}
 .tools{justify-self:end;display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;padding:6px;max-width:470px}
 .seg{display:flex;background:rgba(0,0,0,.3);border-radius:10px;padding:2px}
 .seg button,.tg{min-height:40px;padding:0 12px;border:0;border-radius:9px;background:transparent;color:#fff;font-weight:600;font-size:14px}
@@ -55,7 +55,8 @@ body.mp .seg,body.mp #bRules,body.mp .coach svg{display:none}
 .coach .rb{height:4px;border-radius:9px;background:#e6e9ee;overflow:hidden}.coach .rb i{display:block;height:100%;width:0;background:var(--acc)}
 .coach svg{flex:none}
 .coach.new{animation:cpop .5s}@keyframes cpop{0%{box-shadow:0 0 0 4px var(--ball)}100%{box-shadow:0 8px 28px rgba(0,0,0,.25)}}
-.ctrl{flex:0 1 430px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ctrl{flex:0 1 520px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.shot.sl{background:#1f2a3a;color:#fff}
 .shot{min-height:64px;border:0;border-radius:14px;font:700 24px/1 'Barlow Condensed',sans-serif;color:var(--dark);background:var(--ball);box-shadow:0 6px 18px rgba(0,0,0,.25)}
 .shot.dk{background:#fff}.shot.lb{background:var(--acc);color:#fff}
 .shot small{display:block;font:600 12px/1.2 Barlow,sans-serif;margin-top:5px;opacity:.75}
@@ -63,6 +64,7 @@ body.mp .seg,body.mp #bRules,body.mp .coach svg{display:none}
 .tag{position:absolute;left:0;top:0;display:none;pointer-events:none;font:600 13px Barlow,sans-serif;background:rgba(20,23,28,.72);color:#fff;border-radius:99px;padding:2px 10px;white-space:nowrap;z-index:1}
 .t-hint{background:var(--ball);color:var(--dark)}.t-hint.out{background:var(--acc);color:#fff}
 .t-cue{background:#22c55e;color:#04210f;font-size:15px;padding:4px 12px;animation:cue .5s infinite alternate}@keyframes cue{to{transform-origin:center;filter:brightness(1.25)}}
+.t-pow{padding:3px;width:86px;background:rgba(10,14,22,.7)}.t-pow i{display:block;height:8px;border-radius:4px;background:linear-gradient(90deg,#e4f53b,#ff6a4d)}
 .t-pop{background:#fff;color:var(--dark);font:700 18px 'Barlow Condensed',sans-serif;padding:3px 12px}
 .t-pause{left:50%;top:50%;transform:translate(-50%,-50%);font-size:18px;padding:8px 16px}
 .ov{z-index:6;position:fixed;inset:0;display:none;place-items:center;padding:14px;background:rgba(6,16,34,.45)}
@@ -127,6 +129,7 @@ kbd{font:600 13px Barlow,sans-serif;border:1px solid rgba(255,255,255,.35);borde
         <button class="tg" id="bHelp" aria-expanded="false" aria-controls="help">How to play</button>
         <button class="tg" id="bMusic" aria-pressed="true">Music on</button>
         <button class="tg" id="bSound" aria-pressed="true">Sound on</button>
+        <button class="tg" id="bSpeed" title="Ball speed">Speed: Normal</button>
         <button class="tg" id="bPause">Pause</button>
         <button class="tg" id="bFull">Full screen</button>
         <button class="tg" id="bLeave" hidden>Leave game</button>
@@ -141,6 +144,7 @@ kbd{font:600 13px Barlow,sans-serif;border:1px solid rgba(255,255,255,.35);borde
         <button class="shot" id="bDrive">Drive<small>Left click · Space</small></button>
         <button class="shot dk" id="bDink">Dink<small>Right click · K</small></button>
         <button class="shot lb" id="bLob">Lob<small>Middle click · L</small></button>
+        <button class="shot sl" id="bSlice">Slice<small>Ctrl+click · Q</small></button>
       </div>
     </div>
   </div>
@@ -153,7 +157,7 @@ kbd{font:600 13px Barlow,sans-serif;border:1px solid rgba(255,255,255,.35);borde
   <aside class="drawer glass help" id="help" aria-label="How to play">
     <div class="dh"><h2>How to play</h2><button class="x" data-close="help" aria-label="Close help">×</button></div>
     <h3>Aim and move</h3><ul><li>Point at your opponent’s side: a white ring shows where your shot goes.</li><li>Point at your own side to move there. In Lesson mode you move automatically.</li><li>Keys: <kbd>←</kbd><kbd>↑</kbd><kbd>→</kbd><kbd>↓</kbd> or <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>.</li></ul>
-    <h3>Hit</h3><ul><li>Left click <b>Drive</b>, right click <b>Dink</b>, middle click or Shift+click <b>Lob</b>.</li><li>Keys: <kbd>Space</kbd>/<kbd>J</kbd> Drive, <kbd>K</kbd> Dink, <kbd>L</kbd> Lob.</li><li>Click when the green <b>Hit now</b> label appears over your player.</li></ul>
+    <h3>Hit</h3><ul><li>Left click <b>Drive</b>, right click <b>Dink</b>, middle click or Shift+click <b>Lob</b>.</li><li>Keys: <kbd>Space</kbd>/<kbd>J</kbd> Drive, <kbd>K</kbd> Dink, <kbd>L</kbd> Lob.</li><li>Click when the green <b>Hit now</b> label appears over your player.</li><li><b>Hold</b> the button for more power: the meter over your player fills up. Quick clicks are controlled, full power is fast but riskier.</li><li><b>Slice</b> (Ctrl+click or <kbd>Q</kbd>): stays low and skids after the bounce. Drives have topspin, so they dip.</li><li><b>Smash</b>: hit a high ball near you and it becomes an overhead smash automatically.</li><li><b>Speed</b> in the menu sets the overall ball speed.</li></ul>
     <h3>Modes</h3><ul><li><b>Lesson</b>: slower ball, auto-movement, landing hints, and the coach stops illegal volleys.</li><li><b>Match</b>: full speed, you move yourself, every fault counts.</li></ul>
     <h3>Shortcuts</h3><ul><li><kbd>F</kbd> full screen, <kbd>P</kbd> pause, <kbd>R</kbd> rules, <kbd>H</kbd> this help.</li></ul>
   </aside>
@@ -190,7 +194,7 @@ const clean=s=>String(s==null?'':s).replace(/[\u0000-\u001f\u007f-\u009f\u200b-\
 const num=(v,d=0)=>typeof v==='number'&&isFinite(v)?v:d;
 const st={slow:0,phase:'intro',server:'you',sc:{you:0,ai:0},shot:0,last:null,b:0,serveX:0,learned:new Set(),said:new Set(),timer:0,auto:0,points:0};
 const ball={x:0,y:0,z:0,vx:0,vy:0,vz:0,live:false};
-const you={x:W*.72,y:L+.35,tx:null,ty:null,sw:0,arm:0,kind:'drive',aim:null};
+const you={x:W*.72,y:L+.35,tx:null,ty:null,sw:0,arm:0,kind:'drive',aim:null,charging:false,chargeT:0,power:.35,mvx:0,mvy:0};let camShake=0;
 const ai={x:W*.28,y:-.35,sw:0,arm:0,kind:'drive',aim:null};
 const keys={};
 const rnd=(a,b)=>a+Math.random()*(b-a);
@@ -199,7 +203,8 @@ const gauss=()=>(Math.random()+Math.random()+Math.random()-1.5)*1.15;
 const other=w=>w==='you'?'ai':'you';
 const reach=()=>mode==='lesson'?1.3:REACH;
 let manualT=-9;
-const pace=()=>(mode==='lesson'?.62:.92)*(st.slow>0?.5:1);
+let speedMul=1;const SPEEDS=[['Relaxed',.8],['Normal',1],['Fast',1.25]];
+const pace=()=>(mode==='lesson'?.62:.92)*speedMul*(st.slow>0?.5:1);
 const isOut=p=>p.x<-R||p.x>W+R||p.y<-R||p.y>L+R;
 
 /* ---------- rules deck ---------- */
@@ -237,7 +242,7 @@ function nz(t,dur,o){const s=ac.createBufferSource();s.buffer=noiseBuf;const f=a
 function tn(t,dur,o){const s=ac.createOscillator();s.type=o.type||'sine';s.frequency.setValueAtTime(o.f||440,t);if(o.f2)s.frequency.exponentialRampToValueAtTime(o.f2,t+dur);const g=ac.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(o.v||.2,t+(o.a||.003));g.gain.exponentialRampToValueAtTime(.0004,t+dur);s.connect(g).connect(o.dest||sfxBus);s.start(t);s.stop(t+dur+.05)}
 const on=()=>sound&&audio();
 const sfx={
-  hit(k){if(!on())return;const t=ac.currentTime,v=k==='dink'?.45:k==='lob'?.7:1;
+  hit(k,pw=.35){if(!on())return;const t=ac.currentTime,v=(k==='dink'?.45:k==='lob'?.7:1)*(.75+.5*pw)*(k==='smash'?1.3:1);if(k==='smash')nz(t,.06,{f:3200,q:1.4,v:.35});
     nz(t,.035,{f:k==='dink'?1500:2100,q:2.4,v:.55*v});tn(t,.065,{f:k==='dink'?950:1250,f2:620,type:'triangle',v:.3*v});tn(t,.05,{f:360,f2:210,v:.2*v})},
   bounce(s=1){if(!on())return;const t=ac.currentTime;nz(t,.05,{f:820,q:1.2,v:.2*s});tn(t,.08,{f:200,f2:105,v:.2*s})},
   net(){if(!on())return;const t=ac.currentTime;nz(t,.42,{type:'lowpass',f:1600,f2:350,q:.6,v:.26});nz(t+.05,.25,{f:600,q:.5,v:.1});tn(t,.14,{f:95,f2:55,v:.16})},
@@ -302,14 +307,16 @@ function holdBall(){const p=st.server==='you'?you:ai,d=st.server==='you'?-1:1;ba
 function start(){if(st.phase!=='intro')return;ov.classList.remove('show');st.server='you';setupServe()}
 function newGame(){st.sc={you:0,ai:0};st.server=Math.random()<.5?'you':'ai';st.points=0;setupServe()}
 
-function launch(tx,ty,T,net){
-  const x0=ball.x,y0=ball.y,z0=Math.max(.3,ball.z);ball.z=z0;let vx,vy,vz;
-  for(let i=0;i<30;i++){vx=(tx-x0)/T;vy=(ty-y0)/T;vz=(.5*G*T*T-z0)/T;const tn=(NET-y0)/vy,zn=z0+vz*tn-.5*G*tn*tn;if(net||zn>NH+.14)break;T+=.05}
-  if(net){const tn=(NET-y0)/vy;vz=(NH*.45-z0+.5*G*tn*tn)/tn}
-  Object.assign(ball,{vx,vy,vz,live:true});
+function launch(tx,ty,T,net,spin=0){
+  const g=G*(1+.4*spin),x0=ball.x,y0=ball.y,z0=Math.max(.3,ball.z);ball.z=z0;let vx,vy,vz;
+  for(let i=0;i<40;i++){vx=(tx-x0)/T;vy=(ty-y0)/T;vz=(.5*g*T*T-z0)/T;const tn=(NET-y0)/vy,zn=z0+vz*tn-.5*g*tn*tn;if(net||zn>NH+.12)break;T+=.04}
+  if(net){const tn=(NET-y0)/vy;vz=(NH*.45-z0+.5*g*tn*tn)/tn}
+  Object.assign(ball,{vx,vy,vz,live:true,g,spin});
 }
-function doServe(who,kind){
-  st.serveX=ball.x;let err=null;
+// a bounce: topspin kicks on, slice stays low and skids
+function bounceV(o){const s=o.spin||0;o.vz=-o.vz*(s>.1?.6:s<-.1?.42:.55);const f=s>.1?.88:s<-.1?.82:.78;o.vx*=f;o.vy*=f;o.spin=s*.3;o.g=G*(1+.4*o.spin)}
+function doServe(who,kind,pw=.35){
+  st.serveX=ball.x;let err=null;if(kind==='smash')kind='drive';
   if(who==='ai'&&!mp){const r=Math.random();if(r<.05)kind='dink';else if(r<.09)err='long'}
   let tx=ball.x>W/2?rnd(.6,W/2-.45):rnd(W/2+.45,W-.6);
   const d=kind==='dink'?rnd(KA+.3,NET-.5):err==='long'?-rnd(.3,.8):kind==='lob'?rnd(.5,1.4):rnd(.7,2.5);
@@ -322,14 +329,14 @@ function doServe(who,kind){
   if(who==='you'||mp){tx+=gauss()*.12;ty+=gauss()*.15}
   const dist=Math.hypot(tx-ball.x,ty-ball.y);
   st.shot=1;st.last=who;st.b=0;st.phase='rally';
-  launch(tx,ty,kind==='lob'?1.15+dist*.05:.5+dist*.05,false);
-  (who==='you'?you:ai).sw=.25;sfx.hit(kind);
+  launch(tx,ty,kind==='lob'?1.15+dist*.05:(.5+dist*.05)*(1.15-.5*pw)*(kind==='slice'?1.1:1),false,kind==='slice'?-.8:kind==='dink'?0:.4);
+  const sp=who==='you'?you:ai;sp.sw=.25;sp.lk=kind;sfx.hit(kind,pw);
   if((who==='you'||mp)&&kind==='dink')say('A soft serve. Watch where it lands.');
 }
 function hit(who,kind,err,spread){
   const opp=who==='you'?ai:you;
   let tx=opp.x<W/2?rnd(W*.56,W-.5):rnd(.5,W*.44),ty;
-  if(kind==='drive'){const d=rnd(.9,2.6);ty=who==='you'?d:L-d}else if(kind==='lob'){const d=rnd(.6,2);ty=who==='you'?d:L-d}else{const d=rnd(.5,1.7);ty=who==='you'?NET-d:NET+d;tx=clamp(tx,.7,W-.7)}
+  if(kind==='drive'||kind==='slice'){const d=rnd(.9,2.6);ty=who==='you'?d:L-d}else if(kind==='smash'){const d=rnd(1.2,3.6);ty=who==='you'?d:L-d}else if(kind==='lob'){const d=rnd(.6,2);ty=who==='you'?d:L-d}else{const d=rnd(.5,1.7);ty=who==='you'?NET-d:NET+d;tx=clamp(tx,.7,W-.7)}
   const am=(who==='you'||mp)?(who==='you'?you.aim:ai.aim):null;
   if(am&&!err&&(who==='you'?am.y<NET:am.y>NET)){
     let ax=am.x,ay=am.y;
@@ -339,12 +346,19 @@ function hit(who,kind,err,spread){
     tx=ax;ty=ay;
   }
   if(!mp&&who==='ai'&&mode==='lesson'&&kind==='drive'){tx=clamp(you.x+rnd(-1.1,1.1),.5,W-.5);const d=rnd(1.6,3.4);ty=L-d}
+  const P=who==='you'?you:ai,pw=clamp(P.power==null?.35:P.power,.2,1),hard=kind==='drive'||kind==='slice'||kind==='smash';
+  if(hard)spread+=Math.max(0,pw-.35)*(mode==='lesson'?.12:.32);
   tx+=gauss()*spread;ty+=gauss()*spread*1.2;
   if(err==='out'){if(Math.random()<.5)ty=who==='you'?-rnd(.25,.9):L+rnd(.25,.9);else tx=tx<W/2?-rnd(.2,.7):W+rnd(.2,.7)}
-  const dist=Math.hypot(tx-ball.x,ty-ball.y),T=kind==='drive'?.42+dist*.045:kind==='lob'?1.35+dist*.055:.62+dist*.05;
+  const dist=Math.hypot(tx-ball.x,ty-ball.y),spd=1.18-.6*pw;let T,spin=0;
+  if(kind==='drive'){T=(.42+dist*.045)*spd;spin=.6}
+  else if(kind==='slice'){T=(.5+dist*.048)*spd;spin=-1}
+  else if(kind==='smash'){T=(.2+dist*.028)*(1.1-.3*pw)}
+  else if(kind==='lob'){T=1.35+dist*.055;spin=.3}
+  else T=.62+dist*.05;
   st.shot++;st.last=who;st.b=0;
-  launch(tx,ty,T,err==='net');
-  (who==='you'?you:ai).sw=.25;sfx.hit(kind);
+  launch(tx,ty,T,err==='net',spin);
+  P.sw=.25;P.lk=kind;sfx.hit(kind,pw);if(kind==='smash')camShake=.3;
   const sv=st.server;
   if(mp){
     if(st.shot===2)say(`Good return by ${nm(who)}. ${nm(other(who))}, let it bounce: that’s the second bounce of the two-bounce rule. A Dink makes a good third shot.`);
@@ -426,18 +440,18 @@ function onBounce(x,y){
 }
 
 /* ---------- physics ---------- */
-function landing(){if(!ball.live||st.b>0)return null;const t=(ball.vz+Math.sqrt(ball.vz*ball.vz+2*G*ball.z))/G;return{x:ball.x+ball.vx*t,y:ball.y+ball.vy*t}}
+function landing(){if(!ball.live||st.b>0)return null;const g=ball.g||G,t=(ball.vz+Math.sqrt(ball.vz*ball.vz+2*g*ball.z))/g;return{x:ball.x+ball.vx*t,y:ball.y+ball.vy*t}}
 function physics(gdt){
   const n=Math.ceil(gdt/.004),h=gdt/n;
   for(let i=0;i<n;i++){
     const py=ball.y;ball.x+=ball.vx*h;ball.y+=ball.vy*h;ball.z+=ball.vz*h;
-    if(ball.z>0||ball.vz>0)ball.vz-=G*h;
+    if(ball.z>0||ball.vz>0)ball.vz-=(ball.g||G)*h;
     if(ball.live&&(py-NET)*(ball.y-NET)<=0&&py!==ball.y&&ball.z<NH&&ball.x>-.3&&ball.x<W+.3){
       const back=py<NET?-1:1;ball.y=NET+back*.06;ball.vy*=-.12;ball.vx*=.4;sfx.net();
       fault(st.last,'out',`${pos(st.last)} shot hit the net.`);continue;
     }
     if(ball.z<=0&&ball.vz<0){
-      const bx=ball.x,by=ball.y;sfx.bounce(clamp(-ball.vz/5,.25,1));ball.z=0;ball.vz=-ball.vz*.55;ball.vx*=.78;ball.vy*=.78;if(ball.vz<.4)ball.vz=0;
+      const bx=ball.x,by=ball.y;sfx.bounce(clamp(-ball.vz/5,.25,1));ball.z=0;bounceV(ball);if(ball.vz<.4)ball.vz=0;
       if(ball.live)onBounce(bx,by);
     }
     if(ball.z===0&&ball.vz===0){ball.vx*=.995;ball.vy*=.995;if(ball.live&&st.b===1)onBounce(ball.x,ball.y)}
@@ -449,9 +463,9 @@ function aiHome(){const back=st.server==='ai'&&st.shot<3;return{x:W/2+(ball.x-W/
 function aiPlan(){
   const needB=st.shot+1<=3,b={...ball};let bb=st.b,t=0,last=null;
   for(let i=0;i<160;i++){
-    t+=.02;b.x+=b.vx*.02;b.y+=b.vy*.02;b.z+=b.vz*.02;b.vz-=G*.02;
-    if(b.z<=0&&b.vz<0){b.z=0;b.vz*=-.55;b.vx*=.78;b.vy*=.78;bb++;if(bb>=2)break}
-    if(b.y<NET-.15&&b.z>.05&&b.z<1.25){const legal=bb>0||(!needB&&b.y<KA-.1);if(legal){last={x:b.x,y:b.y-.15};if(Math.hypot(b.x-ai.x,b.y-ai.y)-.6<=AIS*t)return last}}
+    t+=.02;b.x+=b.vx*.02;b.y+=b.vy*.02;b.z+=b.vz*.02;b.vz-=(b.g||G)*.02;
+    if(b.z<=0&&b.vz<0){b.z=0;bounceV(b);bb++;if(bb>=2)break}
+    if(b.y<NET-.15&&b.z>.05&&b.z<(ai.y>KA-2.5?2.4:1.25)){const legal=bb>0||(!needB&&b.y<KA-.1);if(legal){last={x:b.x,y:b.y-.15};if(Math.hypot(b.x-ai.x,b.y-ai.y)-.6<=AIS*t)return last}}
   }
   return last||{x:ball.x,y:ball.y};
 }
@@ -462,7 +476,7 @@ function aiUpdate(g){
   if(d>.05){ai.x+=dx/d*m;ai.y+=dy/d*m}
   ai.x=clamp(ai.x,-MX+.3,W+MX-.3);ai.y=clamp(ai.y,-MY+.3,NET-.3);
   if(st.phase==='rally'&&ball.live&&st.last==='you'&&ball.y<NET){
-    if(Math.hypot(ball.x-ai.x,ball.y-ai.y)<.8&&ball.z<1.35){
+    if(Math.hypot(ball.x-ai.x,ball.y-ai.y)<.8&&(ball.z<1.35||ball.z<2.6&&ai.y>KA-2.5)){
       const needB=st.shot+1<=3;
       if(st.b>0||!(needB||ai.y>KA-.05||out))aiHit();
     }
@@ -473,12 +487,29 @@ function aiHit(){
   if(n===3&&st.server==='ai'&&Math.random()<.75)kind='dink';
   else if(ai.y>KA-1.2&&ball.z<.7&&Math.random()<.5)kind='dink';
   else if(ai.y<1&&you.y<KY+1&&Math.random()<.12)kind='lob';
+  else if(mode==='match'&&Math.random()<.2)kind='slice';
+  if(ball.z>1.5)kind='smash';
+  ai.power=mode==='lesson'?rnd(.2,.42):rnd(.3,.88);
   const r=Math.random(),pO=mode==='lesson'?.11:.08;let err=null;
   if(r<pO)err='out';else if(r<pO+(mode==='lesson'?.04:.06))err='net';
   hit('ai',kind,err,.15);
 }
 
 /* ---------- you ---------- */
+const charge=t=>.3+.7*Math.min(1,t/.65);
+function press(kind){
+  audio();
+  if(st.phase==='intro'||st.phase==='dead'||st.phase==='over')return act(kind);
+  if(paused)return;
+  if(isGuest()){if(st.phase==='rally'||st.phase==='serve'&&st.server==='you'){you.kind=kind;you.charging=true;you.chargeT=0;if(st.phase==='rally'){you.arm=1;mp.arm++}}return}
+  if(st.phase==='serve'&&st.server!=='you')return;
+  you.kind=kind;you.charging=true;you.chargeT=0;you.power=.3;if(st.phase==='rally')you.arm=1;
+}
+function release(){
+  if(!you.charging)return;you.charging=false;
+  if(st.phase==='serve'&&st.server==='you'){if(isGuest())mp.arm++;else doServe('you',you.kind,you.power);return}
+  if(st.phase==='rally')you.arm=mode==='lesson'?1:.45;
+}
 function act(kind){
   audio();
   if(isGuest())return guestAct(kind);
@@ -491,13 +522,16 @@ function act(kind){
 }
 function youUpdate(dt,g){
   you.arm=Math.max(0,you.arm-dt);you.sw=Math.max(0,you.sw-dt);ai.sw=Math.max(0,ai.sw-g);
+  if(you.charging){you.chargeT+=dt;you.power=charge(you.chargeT);if(st.phase==='rally')you.arm=Math.max(you.arm,.3)}
   if(st.phase==='serve'||st.phase==='intro'){if(!isGuest()&&st.server==='you'&&st.phase==='serve')holdBall();return}
   let mx=(keys.ArrowRight||keys.d?1:0)-(keys.ArrowLeft||keys.a?1:0),my=(keys.ArrowDown||keys.s?1:0)-(keys.ArrowUp||keys.w?1:0);
   const sp=4.6*dt;
   if(mx||my)manualT=performance.now();
   if(mode==='lesson'&&!(mx||my)&&performance.now()-manualT>700&&st.phase==='rally'&&ball.live&&st.last==='ai'){const q=youPlan();if(q){you.tx=q.x;you.ty=q.y}}
-  if(mx||my){you.tx=null;const l=Math.hypot(mx,my);you.x+=mx/l*sp;you.y+=my/l*sp}
-  else if(you.tx!=null){const dx=you.tx-you.x,dy=you.ty-you.y,d=Math.hypot(dx,dy);if(d>.03){const m=Math.min(d,sp);you.x+=dx/d*m;you.y+=dy/d*m}}
+  let wx=0,wy=0;const VMAX=4.8;
+  if(mx||my){you.tx=null;const l=Math.hypot(mx,my);wx=mx/l*VMAX;wy=my/l*VMAX}
+  else if(you.tx!=null){const dx=you.tx-you.x,dy=you.ty-you.y,d=Math.hypot(dx,dy);if(d>.03){const v=Math.min(VMAX,d*6);wx=dx/d*v;wy=dy/d*v}}
+  const k=Math.min(1,dt*11);you.mvx+=(wx-you.mvx)*k;you.mvy+=(wy-you.mvy)*k;you.x+=you.mvx*dt;you.y+=you.mvy*dt;
   you.x=clamp(you.x,-MX+.3,W+MX-.3);you.y=clamp(you.y,NET+.3,L+MY-.3);
   if(!isGuest())tryHit('you');
 }
@@ -506,7 +540,7 @@ function tryHit(side){
   if(st.phase!=='rally'||!ball.live||st.last!==opp)return;
   if(st.shot+1>=4&&inK&&st.b===0&&!mine&&(mp||side==='you'))sayOnce('kz'+side,mp?`${nm(side)} is standing in the kitchen: no volleys from there. Step back behind the line or let it bounce.`:'You’re standing in the kitchen. You can’t volley from here: step back behind the line or let the ball bounce.','kitchen');
   if(!(p.arm>0&&mine))return;
-  const d=Math.hypot(ball.x-p.x,ball.y-p.y);if(!(d<reach()&&ball.z<1.8))return;
+  const d=Math.hypot(ball.x-p.x,ball.y-p.y),high=ball.z>1.55;if(!(d<reach()&&(ball.z<1.8||ball.z<2.75&&d<reach()*.9)))return;
   const n=st.shot+1,wt=mp?`Wait, ${nm(side)}! `:'Wait! ';
   if(st.b===0&&n<=3){
     if(mode==='lesson'){p.arm=0;say(n===2?`${wt}The serve has to bounce before it’s returned. That’s the two-bounce rule.`:`${wt}On shot three the ball still has to bounce once. Two-bounce rule.`,'two');return}
@@ -517,22 +551,23 @@ function tryHit(side){
     return fault(side,'kitchen',mp?`${nm(side)} volleyed while standing in the kitchen.`:'You volleyed while standing in the kitchen.');
   }
   const low=mode==='match'&&ball.z<.15&&Math.random()<.25;
-  if(side==='you'){const q=d/reach();tags.pop.textContent=low?'Too low!':q<.45?'Sweet spot!':q<.8?'Good hit':'Stretch!';popT=1.1}
-  p.arm=0;hit(side,['dink','lob'].includes(p.kind)?p.kind:'drive',low?'net':null,mode==='lesson'?.08+d/reach()*.2:.1+d/reach()*.4);
+  const kd=high&&p.kind!=='dink'?'smash':['dink','lob','slice'].includes(p.kind)?p.kind:'drive';
+  if(side==='you'){const q=d/reach();tags.pop.textContent=low?'Too low!':kd==='smash'?'Smash!':p.power>.85&&kd!=='dink'?'Power shot!':kd==='slice'?'Slice':q<.45?'Sweet spot!':q<.8?'Good hit':'Stretch!';popT=1.1;if(!mp&&kd==='smash')sayOnce('smash1','Smash! A high ball near the net can be hit hard and downward. Time it as the ball drops into reach.')}
+  p.arm=0;p.charging=false;hit(side,kd,low?'net':null,mode==='lesson'?.08+d/reach()*.2:.1+d/reach()*.4);
 }
 function youPlan(){
   const lp=landing();if(lp&&isOut(lp)&&st.b===0)return{x:clamp(ball.x,.5,W-.5),y:L-.4};
   const needB=st.shot+1<=3,b={...ball},spd=4.6/pace();let bb=st.b,t=0,last=null;
   for(let i=0;i<160;i++){
-    t+=.02;b.x+=b.vx*.02;b.y+=b.vy*.02;b.z+=b.vz*.02;b.vz-=G*.02;
-    if(b.z<=0&&b.vz<0){b.z=0;b.vz*=-.55;b.vx*=.78;b.vy*=.78;bb++;if(bb>=2)break}
+    t+=.02;b.x+=b.vx*.02;b.y+=b.vy*.02;b.z+=b.vz*.02;b.vz-=(b.g||G)*.02;
+    if(b.z<=0&&b.vz<0){b.z=0;bounceV(b);bb++;if(bb>=2)break}
     if(b.y>NET+.2&&b.z>.1&&b.z<1.3){const legal=bb>0||(!needB&&b.y>KY+.15);if(legal){last={x:b.x-.35,y:b.y+.2};if(Math.hypot(last.x-you.x,last.y-you.y)-.7<=spd*t)return last}}
   }
   return last;
 }
 
 /* ---------- two players (live room) ---------- */
-const r3=v=>Math.round(num(v)*1000)/1000,KS=['drive','dink','lob'],KI=k=>Math.max(0,KS.indexOf(k));
+const r3=v=>Math.round(num(v)*1000)/1000,KS=['drive','dink','lob','slice','smash'],KI=k=>Math.max(0,KS.indexOf(k));
 function readName(){const i=$('pname');if(i){myName=clean(i.value);try{localStorage.setItem('pb-name',myName)}catch(e){}}if(tags.you)tags.you.textContent=myName||'You'}
 function introCard(){
   let saved='';try{saved=clean(localStorage.getItem('pb-name'))}catch(e){}
@@ -614,7 +649,7 @@ async function joinGame(codeArg){
   if(code.length!==5)return friendCard('Codes are 5 letters and numbers. Check the code and try again.');
   show(`<h3>Joining ${esc(code)}…</h3><p>Connecting to your friend.</p>`);
   let room;try{room=(await openRoom(code,false)).r}catch(e){return friendCard('Couldn’t connect ('+(e&&e.type||'connection error')+'). Check your internet connection and try again.')}
-  enterPlay();mp={role:'guest',code,room,sent:0,arm:0,next:0,lastS:null,lastSay:'',cardQ:null,tA:{x:W/2,y:-.3},ovKind:'wait',since:performance.now()};
+  enterPlay();document.body.classList.add('guest');mp={role:'guest',code,room,sent:0,arm:0,next:0,lastS:null,lastSay:'',cardQ:null,tA:{x:W/2,y:-.3},ovKind:'wait',since:performance.now()};
   names.you=myName||'Player 2';names.ai='Host';setNames();$('bLeave').hidden=false;
   room.presence({r:'g',n:names.you,c:code,a:0,nx:0,k:'drive',p:[W/2,-.3]}).catch(e=>say('Live connection problem: '+(e&&e.code||'unknown')+'. Make sure you’re signed in to Claude.',null,true));
   st.phase='intro';
@@ -623,7 +658,7 @@ async function joinGame(codeArg){
 let prevMode=null;
 function enterPlay(){if(prevMode==null)prevMode=mode;setMode('match',true);document.body.classList.add('mp');msgQ.length=0}
 function leaveGame(){
-  document.body.classList.remove('mp');if(prevMode){setMode(prevMode,true);prevMode=null}
+  document.body.classList.remove('mp','guest');if(prevMode){setMode(prevMode,true);prevMode=null}
   if(mp){try{mp.room.leave()}catch(e){}}
   mp=null;names.you='You';names.ai='Coach Pip';$('bLeave').hidden=true;
   st.phase='intro';st.sc={you:0,ai:0};st.server='you';st.points=0;ball.live=false;setNames();
@@ -643,8 +678,9 @@ function hostTick(dt,g){
   if(clean(pr.n)&&clean(pr.n)!==names.ai){names.ai=clean(pr.n);setNames()}
   ai.arm=Math.max(0,ai.arm-dt);
   ai.aim=Array.isArray(pr.m)&&isFinite(pr.m[0])&&isFinite(pr.m[1])&&pr.m[1]>NET?{x:clamp(num(pr.m[0]),-2,W+2),y:clamp(num(pr.m[1]),NET+.05,L+2)}:null;
-  const a=num(pr.a);if(a>mp.lastArm){mp.lastArm=a;const k=['dink','lob'].includes(pr.k)?pr.k:'drive';
-    if(st.phase==='serve'&&st.server==='ai')doServe('ai',k);else if(st.phase==='rally'){ai.kind=k;ai.arm=mode==='lesson'?1.2:.5}}
+  ai.power=clamp(num(pr.pw,.35),.2,1);if(pr.ch&&st.phase==='rally'&&ai.arm>0)ai.arm=Math.max(ai.arm,.3);
+  const a=num(pr.a);if(a>mp.lastArm){mp.lastArm=a;const k=['dink','lob','slice'].includes(pr.k)?pr.k:'drive';
+    if(st.phase==='serve'&&st.server==='ai')doServe('ai',k,ai.power);else if(st.phase==='rally'){ai.kind=k;ai.arm=pr.ch?1:mode==='lesson'?1.2:.5}}
   const nx=num(pr.nx);if(nx>mp.lastNext){mp.lastNext=nx;if(st.phase==='dead')setupServe();else if(st.phase==='over')newGame()}
   if(st.phase==='rally'&&Array.isArray(pr.p)){
     const tx=clamp(num(pr.p[0],ai.x),-MX+.3,W+MX-.3),ty=clamp(num(pr.p[1],ai.y),-MY+.3,NET-.3),f=Math.min(1,dt*14);
@@ -659,7 +695,7 @@ function hostSend(){
     bl:[ball.x,ball.y,ball.z,ball.vx,ball.vy,ball.vz].map(r3),lv:ball.live?1:0,
     P:[r3(you.x),r3(you.y),r3(you.sw),you.arm>0?1:0,KI(you.kind)],
     G:[r3(ai.x),r3(ai.y),r3(ai.sw),ai.arm>0?1:0,KI(ai.kind)],
-    say:$('say').textContent.slice(0,600),lw:st.lastWinner||null,cd:mp.card,lr:[...st.learned],md:mode,sx:r3(st.serveX)}}).catch(()=>{});
+    sm:speedMul,say:$('say').textContent.slice(0,600),lw:st.lastWinner||null,cd:mp.card,lr:[...st.learned],md:mode,sx:r3(st.serveX)}}).catch(()=>{});
 }
 function guestAct(kind){
   if(st.phase==='dead'||st.phase==='over'){mp.next++;return}
@@ -681,6 +717,7 @@ function applySnap(s){
   if(typeof s.say==='string'&&s.say!==mp.lastSay){mp.lastSay=s.say;showMsg(s.say.slice(0,600))}
   if(Array.isArray(s.lr)){const ids=s.lr.filter(i=>byId[i]);if(ids.length!==st.learned.size||ids.some(i=>!st.learned.has(i))){const nw=ids.find(i=>!st.learned.has(i));st.learned=new Set(ids);renderRules(nw)}}
   if((s.md==='lesson'||s.md==='match')&&s.md!==mode)setMode(s.md,true);
+  if(SPEEDS.some(x=>x[1]===s.sm)&&s.sm!==speedMul)setSpeed(s.sm);
   const cd=s.cd&&typeof s.cd==='object'?s.cd:null;
   if(cd&&cd.q!==mp.cardQ){mp.cardQ=cd.q;sfx.claps();sfx.chime(true);showCard({k:cd.k==='over'?'over':'pt',head:clean2(cd.head),what:clean2(cd.what),rule:cd.rule,line:clean2(cd.line),call:clean2(cd.call),sub:clean2(cd.sub)})}
   else if(!cd&&mp.cardQ!=null){mp.cardQ=null;if(mp.ovKind==='card')ov.classList.remove('show')}
@@ -694,15 +731,15 @@ function guestTick(dt){
   const nmH=clean(hp.presence.n);if(nmH&&nmH!==names.ai){names.ai=nmH;setNames()}
   const s=hp.presence.s;
   if(s&&typeof s==='object'&&s!==mp.lastS){mp.lastS=s;if(mp.ovKind==='wait'&&st.phase!=='intro'&&s.ph!=='intro'&&!s.cd)ov.classList.remove('show');applySnap(s)}
-  else if(ball.live){const g=dt*pace();ball.x+=ball.vx*g;ball.y+=ball.vy*g;ball.z+=ball.vz*g;ball.vz-=G*g;if(ball.z<0){ball.z=0;ball.vz=Math.abs(ball.vz)*.55}}
+  else if(ball.live){const g=dt*pace();ball.x+=ball.vx*g;ball.y+=ball.vy*g;ball.z+=ball.vz*g;ball.vz-=(ball.g||G)*g;if(ball.z<0){ball.z=0;ball.vz=Math.abs(ball.vz)*.55}}
   const f=Math.min(1,dt*15);ai.x+=(mp.tA.x-ai.x)*f;ai.y+=(mp.tA.y-ai.y)*f;
   youUpdate(dt,dt*pace());
-  const now=performance.now();if(now-mp.sent>=33){mp.sent=now;mp.room.presence({p:[r3(W-you.x),r3(L-you.y)],a:mp.arm,k:KS[KI(you.kind)],nx:mp.next,m:you.aim?[r3(W-you.aim.x),r3(L-you.aim.y)]:null}).catch(()=>{})}
+  const now=performance.now();if(now-mp.sent>=33){mp.sent=now;mp.room.presence({p:[r3(W-you.x),r3(L-you.y)],a:mp.arm,k:KS[KI(you.kind)],pw:r3(you.power),ch:you.charging?1:0,nx:mp.next,m:you.aim?[r3(W-you.aim.x),r3(L-you.aim.y)]:null}).catch(()=>{})}
 }
 
 /* ---------- 3D scene (three.js) ---------- */
 const T=window.THREE;
-const plSh=[];let renderer,scene,camera,ray,ballM,ballSh,ringM,kitchM,boxM,youM,aiM,aimM,camX=0,dpr=1;
+const plSh=[];let camLX=0;let renderer,scene,camera,ray,ballM,ballSh,ringM,kitchM,boxM,youM,aiM,aimM,camX=0,dpr=1;
 const SX=3.6,SZ=4.6,V=(x,y,z=0)=>new T.Vector3(x-W/2,z,y-NET);
 function tex(w,h,fn,rx,ry){const c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;t.anisotropy=renderer.capabilities.getMaxAnisotropy();if(rx){t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(rx,ry||rx)}return t}
 function grain(g,w,h,a){const d=g.getImageData(0,0,w,h),p=d.data;for(let i=0;i<p.length;i+=4){const n=(Math.random()-.5)*a;p[i]+=n;p[i+1]+=n;p[i+2]+=n}g.putImageData(d,0,0)}
@@ -1018,7 +1055,10 @@ function animPlayer(m,p,dt,me){
   const L=m.L;L.sh.rotation.x=-.4-Math.sin(m.ph)*.7*amp*(lat?.3:1);L.sh.rotation.z=L.sd*.28;L.el.rotation.x=-1.05;
   // paddle arm: ready, backswing, swing through
   const R=m.R,soft=me&&you.kind==='dink';let sx=-.55,rz=R.sd*.35,ez=-1.25,wx=.35,tw=0;
-  if(p.sw>0){const t=1-p.sw/.25,e=t*t*(3-2*t),b=soft?.3:.8,f=soft?-1.1:-1.9;sx=b+(f-b)*e;rz=R.sd*(.7-.55*e);ez=-.55+.2*e;wx=-.2+.6*e;tw=R.sd*.45*(1-2*e)*(soft?.5:1)}
+  if(p.sw>0&&p.lk==='smash'){const t=1-p.sw/.25,e=t*t*(3-2*t);sx=-3+2.3*e;rz=R.sd*.15;ez=-.5+.4*e;wx=.2+.5*e;tw=R.sd*.4*(1-2*e)}
+  else if(p.sw>0){const t=1-p.sw/.25,e=t*t*(3-2*t),b=soft?.3:.8,f=soft?-1.1:-1.9;sx=b+(f-b)*e;rz=R.sd*(.7-.55*e);ez=-.55+.2*e;wx=-.2+.6*e;tw=R.sd*.45*(1-2*e)*(soft?.5:1)}
+  else if(p.arm>0&&ball.z>1.5&&Math.hypot(ball.x-p.x,ball.y-p.y)<2.2){sx=-2.9;rz=R.sd*.2;ez=-1.1;wx=-.2}
+  else if(me&&you.charging){sx=.8+.5*you.power;rz=R.sd*(.7+.2*you.power);ez=-.55;wx=-.3;tw=R.sd*(.45+.25*you.power)}
   else if(p.arm>0){sx=soft?.3:.8;rz=R.sd*.7;ez=-.55;wx=-.2;tw=R.sd*(soft?.22:.45)}
   R.sh.rotation.x=sx;R.sh.rotation.z=rz;R.el.rotation.x=ez;R.wr.rotation.x=wx;
   if(p.arm>0||p.sw>0){L.sh.rotation.x=-1.15;L.sh.rotation.z=L.sd*.12;L.el.rotation.x=-.35}
@@ -1034,8 +1074,8 @@ function animPlayer(m,p,dt,me){
   m.blink-=dt;const cl=m.blink<0?Math.max(.12,Math.abs(m.blink+.06)/.06):1;if(m.blink<-.12)m.blink=2.5+Math.random()*3.5;m.eyes.forEach(e=>e.scale.y=cl);
 }
 const tags={};
-['you','ai','hint','pause','cue','pop'].forEach(k=>{const d=document.createElement('div');d.className='tag t-'+k;wrap.appendChild(d);tags[k]=d});
-tags.you.textContent='You';tags.ai.textContent='Coach Pip';tags.pause.textContent='Paused · press P';tags.cue.textContent='Hit now!';let popT=0;
+['you','ai','hint','pause','cue','pop','pow'].forEach(k=>{const d=document.createElement('div');d.className='tag t-'+k;wrap.appendChild(d);tags[k]=d});
+tags.you.textContent='You';tags.ai.textContent='Coach Pip';tags.pause.textContent='Paused · press P';tags.cue.textContent='Hit now!';tags.pow.innerHTML='<i></i>';let popT=0;
 function place(el,v,show){if(!show){el.style.display='none';return}const p=v.clone().project(camera);if(p.z>1){el.style.display='none';return}el.style.display='block';const w=cv.clientWidth,h=cv.clientHeight;el.style.transform=`translate(${(p.x+1)/2*w}px,${(1-p.y)/2*h}px) translate(-50%,-50%)`}
 let lastT=performance.now();
 function draw(){
@@ -1053,21 +1093,25 @@ function draw(){
   if(lp){const out=isOut(lp);ringM.position.copy(V(lp.x,lp.y,.008));ringM.material.color.set(out?'#ff6a4d':'#e4f53b').convertSRGBToLinear();
     if(mode==='lesson'&&lp.y>NET&&st.last==='ai'){hint=out?'Landing out: let it go':st.shot+1<=3?'Let it bounce':null;if(hint){tags.hint.textContent=hint;tags.hint.classList.toggle('out',out)}}}
   // broadcast camera that drifts with you
-  camX+=((you.x-W/2)*.32-camX)*Math.min(1,dt*2.5);
-  camera.position.set(camX,4.4,L/2+6.2);camera.lookAt(camX*.4,0,-.6);
+  camX+=((you.x-W/2)*.32-camX)*Math.min(1,dt*2.5);camLX+=(((ball.x-W/2)*.12+camX*.4)-camLX)*Math.min(1,dt*2);camShake=Math.max(0,camShake-dt);const sk=camShake*camShake*.25;
+  camera.position.set(camX+(Math.random()-.5)*sk,4.4+(Math.random()-.5)*sk,L/2+6.2);camera.lookAt(camLX,0,-.6);
   renderer.render(scene,camera);
   place(tags.you,V(you.x,you.y,2.12),show);place(tags.ai,V(ai.x,ai.y,2.12),show);
   place(tags.hint,lp?V(lp.x,lp.y+.6,0):V(0,0),!!hint);
   tags.pause.style.display=paused?'block':'none';
   const inc=st.phase==='rally'&&ball.live&&st.last==='ai'&&ball.y>NET,dd=Math.hypot(ball.x-you.x,ball.y-you.y),legal=st.b>0||(st.shot+1>=4&&you.y>=KY+.05);
-  place(tags.cue,V(you.x,you.y,2.55),show&&inc&&legal&&dd<reach()*1.25&&ball.z<1.9&&you.arm<=0);
+  const hi=ball.z>1.55&&ball.z<2.8;tags.cue.textContent=hi?'Smash now!':'Hit now!';
+  place(tags.cue,V(you.x,you.y,2.55),show&&inc&&legal&&dd<reach()*1.25&&(ball.z<1.9||hi)&&you.arm<=0&&!you.charging);
+  place(tags.pow,V(you.x,you.y,2.3),you.charging);if(you.charging)tags.pow.firstChild.style.width=Math.round(you.power*100)+'%';
   popT=Math.max(0,popT-dt);place(tags.pop,V(you.x,you.y,2.6+(1-popT)*.6),popT>0);tags.pop.style.opacity=Math.min(1,popT*2);
 }
 
 /* ---------- loop ---------- */
 let lt=performance.now();
+let qScale=1,qAcc=0,qN=0;
 function frame(t){
-  const dt=Math.min(.033,(t-lt)/1000);lt=t;
+  const raw=(t-lt)/1000,dt=Math.min(.033,raw);lt=t;
+  if(raw<.5){qAcc+=raw;qN++;if(qN>=90){const avg=qAcc/qN;qAcc=0;qN=0;const nq=avg>.026?Math.max(.6,qScale-.2):avg<.015?Math.min(1,qScale+.1):qScale;if(nq!==qScale){qScale=nq;resize()}}}
   pumpMsg();st.slow=Math.max(0,st.slow-dt);
   if(isGuest())guestTick(dt);
   else if(!paused&&st.phase!=='intro'){
@@ -1087,7 +1131,7 @@ function frame(t){
 /* ---------- sizing ---------- */
 function resize(){
   if(!renderer)return;const w=Math.max(280,wrap.clientWidth),h=Math.max(240,wrap.clientHeight);
-  dpr=Math.min(2,devicePixelRatio||1);renderer.setPixelRatio(dpr);renderer.setSize(w,h,false);
+  dpr=Math.min(2,devicePixelRatio||1)*qScale;renderer.setPixelRatio(dpr);renderer.setSize(w,h,false);
   camera.aspect=w/h;camera.fov=w/h>=1.4?44:44+(1.4-w/h)*34;camera.updateProjectionMatrix();
 }
 const ro=new ResizeObserver(()=>resize());ro.observe($('left'));ro.observe(wrap);
@@ -1098,21 +1142,20 @@ addEventListener('keydown',e=>{
   if(e.target.tagName==='BUTTON'&&(e.key===' '||e.key==='Enter'))return;
   const k=e.key.length===1?e.key.toLowerCase():e.key;
   if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();
-  if(k===' '||k==='j')act('drive');else if(k==='k')act('dink');else if(k==='l')act('lob');else if(k==='f')setFull(!isFull());else if(k==='r')drawer('rules');else if(k==='h')drawer('help');else if(e.key==='Escape'){drawer('rules',false);drawer('help',false)}else if(k==='p')togglePause();else if(k==='Enter'&&(st.phase==='dead'||st.phase==='over'||st.phase==='intro'))act('drive');
+  const SK={' ':'drive',j:'drive',k:'dink',l:'lob',q:'slice'};if(SK[k]){if(!e.repeat)press(SK[k])}else if(k==='f')setFull(!isFull());else if(k==='r')drawer('rules');else if(k==='h')drawer('help');else if(e.key==='Escape'){drawer('rules',false);drawer('help',false)}else if(k==='p')togglePause();else if(k==='Enter'&&(st.phase==='dead'||st.phase==='over'||st.phase==='intro'))act('drive');
   else keys[k]=true;
 });
-addEventListener('keyup',e=>{const k=e.key.length===1?e.key.toLowerCase():e.key;keys[k]=false});
+addEventListener('keyup',e=>{const k=e.key.length===1?e.key.toLowerCase():e.key;keys[k]=false;if([' ','j','k','l','q'].includes(k))release()});
 let down=false;
 function ground(e){if(!renderer)return null;const r=cv.getBoundingClientRect();ray.setFromCamera({x:(e.clientX-r.left)/r.width*2-1,y:-(e.clientY-r.top)/r.height*2+1},camera);const o=ray.ray.origin,d=ray.ray.direction;if(d.y>-1e-4)return null;const t=-o.y/d.y;return{x:o.x+d.x*t+W/2,y:o.z+d.z*t+NET}}
 function pointAt(e,move){const g=ground(e);if(!g)return;if(g.y<NET-.05){you.aim={x:clamp(g.x,-2,W+2),y:clamp(g.y,-2,NET-.05)};return}if(move){manualT=performance.now();you.tx=g.x;you.ty=g.y}}
-cv.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'){pointAt(e,false);if(e.button===1){e.preventDefault();act('lob')}else if(e.button===0)act(e.shiftKey?'lob':'drive');else if(e.button===2)act('dink');return}pointAt(e,true);down=true});
+cv.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'){pointAt(e,false);if(e.button===1){e.preventDefault();press('lob')}else if(e.button===0)press(e.shiftKey?'lob':e.ctrlKey||e.altKey?'slice':'drive');else if(e.button===2)press('dink');return}pointAt(e,true);down=true});
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 let lpx=0,lpy=0;cv.addEventListener('pointermove',e=>{if(Math.abs(e.clientX-lpx)+Math.abs(e.clientY-lpy)>3){lpx=e.clientX;lpy=e.clientY;if(e.pointerType==='mouse'||down)pointAt(e,true)}});
 cv.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')you.aim=null});
 cv.addEventListener('mousedown',e=>{if(e.button===1)e.preventDefault()});
-addEventListener('pointerup',()=>down=false);
-$('bDrive').addEventListener('click',()=>act('drive'));
-$('bDink').addEventListener('click',()=>act('dink'));
+addEventListener('pointerup',e=>{down=false;if(e.pointerType==='mouse')release()});addEventListener('blur',release);
+[['bDrive','drive'],['bDink','dink'],['bLob','lob'],['bSlice','slice']].forEach(([id,k])=>{const b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();press(k)});['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,release));b.addEventListener('click',e=>{if(e.detail===0){press(k);release()}})});
 function setMode(m,quiet){if(isGuest()&&!quiet)return;mode=m;$('mLesson').setAttribute('aria-pressed',m==='lesson');$('mMatch').setAttribute('aria-pressed',m==='match');
   if(!quiet&&st.phase!=='intro')say(m==='lesson'?'Lesson mode: you run to the ball automatically, so just click to hit. Slower ball, landing hints, and I’ll stop illegal volleys.':'Match mode: full speed, and every fault counts. Good luck!')}
 $('mLesson').addEventListener('click',()=>setMode('lesson'));
@@ -1127,7 +1170,8 @@ function drawer(id,open){const d=$(id),o=open==null?!d.classList.contains('open'
 $('bMenu').addEventListener('click',e=>{const o=$('tools').classList.toggle('open');e.currentTarget.setAttribute('aria-expanded',o);e.currentTarget.textContent=o?'Close':'Menu'});
 $('bRules').addEventListener('click',()=>drawer('rules'));$('bHelp').addEventListener('click',()=>drawer('help'));
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>drawer(b.dataset.close,false)));
-$('bLob').addEventListener('click',()=>act('lob'));
+$('bSpeed').addEventListener('click',()=>{if(isGuest())return;const i=(SPEEDS.findIndex(s=>s[1]===speedMul)+1)%SPEEDS.length;setSpeed(SPEEDS[i][1])});
+function setSpeed(v){speedMul=v;const s=SPEEDS.find(s=>s[1]===v)||SPEEDS[1];$('bSpeed').textContent='Speed: '+s[0]}
 function togglePause(){if(st.phase==='intro'||mp)return;paused=!paused;$('bPause').textContent=paused?'Resume':'Pause'}
 $('bPause').addEventListener('click',togglePause);
 $('bLeave').addEventListener('click',leaveGame);
