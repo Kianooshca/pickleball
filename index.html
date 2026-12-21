@@ -388,15 +388,18 @@ function showCard(c){
   if(mp)mp.ovKind='card';
 }
 function show(h){ov.innerHTML=`<div class="card" role="dialog" aria-live="polite">${h}</div>`;ov.classList.add('show');const b=ov.querySelector('button');b&&b.focus({preventScroll:true})}
-ov.addEventListener('click',e=>{const a=e.target.closest('button')?.dataset.a;if(!a)return;audio();
+ov.addEventListener('click',e=>{const a=e.target.closest('button,a[data-a]')?.dataset.a;if(!a)return;audio();
   if(a==='next'||a==='again'){if(isGuest())mp.next++;else if(a==='next')setupServe();else newGame()}
   if(a==='start'){readName();start()}
   if(a==='match'){setMode('match');newGame()}
-  if(a==='friend'){readName();friendCard()}
-  if(a==='back')introCard();
-  if(a==='host')startHost();
+  if(a==='friend'){e.preventDefault();readName();friendCard()}
+  if(a==='back'){pendingCode=null;introCard()}
+  if(a==='host'){readName();startHost()}
   if(a==='join')joinGame();
-  if(a==='copy'&&mp){try{navigator.clipboard.writeText(mp.code).then(()=>{e.target.textContent='Copied'},()=>{})}catch(err){}}
+  if(a==='joinlink'){readName();joinGame(pendingCode)}
+  if(a==='copy'&&mp){const b=e.target.closest('button'),link=inviteLink(mp.code);const done=()=>{b.textContent='Link copied: send it to your friend'};
+    try{navigator.clipboard.writeText(link).then(done,()=>{const i=$('invite');if(i){i.select();try{document.execCommand('copy');done()}catch(err){}}})}catch(err){const i=$('invite');if(i)i.select()}}
+  if(a==='share'&&mp){try{navigator.share({title:'Play pickleball with me',text:`Join my pickleball game (${names.you}).`,url:inviteLink(mp.code)}).catch(()=>{})}catch(err){}}
   if(a==='cancel')leaveGame();
 });
 
@@ -533,8 +536,17 @@ const r3=v=>Math.round(num(v)*1000)/1000,KS=['drive','dink','lob'],KI=k=>Math.ma
 function readName(){const i=$('pname');if(i){myName=clean(i.value);try{localStorage.setItem('pb-name',myName)}catch(e){}}if(tags.you)tags.you.textContent=myName||'You'}
 function introCard(){
   let saved='';try{saved=clean(localStorage.getItem('pb-name'))}catch(e){}
-  show(`<h3>Play pickleball</h3><label class="fl">Your name<input id="pname" maxlength="16" autocomplete="nickname" placeholder="Your name" value="${esc(myName||saved)}"></label><button class="go" data-a="start">Play Coach Pip</button><button class="go" data-a="friend">Play a friend</button><p class="sm" style="margin-top:12px">Point at the far court to aim. Left click Drive, right click Dink, middle click Lob. In Lesson mode your player runs to the ball for you.</p>`);
+  show(`<h3>Play pickleball</h3><label class="fl">Your name<input id="pname" maxlength="16" autocomplete="nickname" placeholder="Your name" value="${esc(myName||saved)}"></label><button class="go" data-a="start">Play Coach Pip</button><button class="go" data-a="host">Play a friend</button><p class="sm" style="margin:10px 0 0"><a href="#" data-a="friend">Got a code instead? Join with it</a></p><p class="sm" style="margin-top:12px">Point at the far court to aim. Left click Drive, right click Dink, middle click Lob. In Lesson mode your player runs to the ball for you.</p>`);
 }
+const ART_URL='https://claude.ai/artifact/HzE58gTGMcSBZkJUsngZuv';
+let pendingCode=null;
+function inviteLink(code){const base=roomNS?ART_URL:location.origin+location.pathname;return base+'#join-'+code.toLowerCase()}
+function linkCode(){const m=/^#join-([a-z0-9]{5})$/i.exec(location.hash||'');return m?m[1].toUpperCase():null}
+function inviteCard(code){
+  pendingCode=code;let saved='';try{saved=clean(localStorage.getItem('pb-name'))}catch(e){}
+  show(`<h3>You’re invited to play</h3><p>A friend is waiting for you on the court.</p><label class="fl">Your name<input id="pname" maxlength="16" autocomplete="nickname" placeholder="Your name" value="${esc(myName||saved)}"></label><button class="go" data-a="joinlink">Join game</button><button class="go" data-a="back">Play Coach Pip instead</button>`);
+}
+async function roomReady(){for(let i=0;i<40&&roomNS===undefined;i++)await new Promise(r=>setTimeout(r,100))}
 function friendCard(note){
   const ok=!!roomNS||(roomNS===null&&canP2P());
   show(`<h3>Play a friend</h3><p>Start a game and send your friend the code, or type in the code a friend sent you.</p><button class="go" data-a="host" ${ok?'':'disabled'}>Start a game</button><label class="fl" style="margin-top:12px">Friend’s code<input id="pcode" maxlength="5" autocapitalize="characters" autocomplete="off" placeholder="e.g. K7RMP"></label><button class="go" data-a="join" ${ok?'':'disabled'}>Join game</button><button class="go" data-a="back">Back</button>${note?`<p class="sm" style="margin-top:10px">${esc(note)}</p>`:''}<p class="sm" id="mpnote" style="margin-top:10px"></p>`);liveStatus();
@@ -578,6 +590,7 @@ async function openRoom(code,host){
     return{r:{presence:p=>roomNS.presence(p),peers:()=>roomNS.peers(),leave:()=>roomNS.presence({r:null,c:null,s:null,p:null,m:null}).catch(()=>{})},lobby:true}}
 }
 async function startHost(){
+  await roomReady();
   if(!roomNS&&!canP2P())return friendCard();
   const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let code='',room=null;
   show(`<h3>Opening a game…</h3><p>Setting up the connection.</p>`);
@@ -590,12 +603,14 @@ async function startHost(){
   st.phase='intro';hostWaitCard();
 }
 function hostWaitCard(again){
-  show(`<h3>${again?'Waiting for '+esc(names.ai):'Your game code'}</h3><p class="code">${esc(mp.code)}</p><p>${again?'They left the game. It carries on as soon as they come back with the same code.':'Send this code to your friend. They open this game, choose Play a friend, and type it in.'}</p><button class="go" data-a="copy">Copy code</button><button class="go" data-a="cancel">Cancel</button><p class="sm" style="margin-top:10px" id="waitnote">Waiting for your friend to join…</p>`);
+  const link=inviteLink(mp.code),canShare=typeof navigator.share==='function';
+  show(`<h3>${again?'Waiting for '+esc(names.ai):'Invite a friend'}</h3><p>${again?'They left the game. It carries on as soon as they open the link again.':'Send your friend this link. When they open it and press Join, the game starts.'}</p><label class="fl">Invite link<input id="invite" readonly value="${esc(link)}"></label><button class="go" data-a="copy">Copy invite link</button>${canShare?'<button class="go" data-a="share">Share…</button>':''}<button class="go" data-a="cancel">Cancel</button><p class="sm" style="margin-top:10px">Code if they need it: <b>${esc(mp.code)}</b></p><p class="sm" style="margin-top:10px" id="waitnote">Waiting for your friend to join…</p>`);
   mp.ovKind='wait';
 }
-async function joinGame(){
+async function joinGame(codeArg){
+  await roomReady();
   if(!roomNS&&!canP2P())return friendCard();
-  const code=clean($('pcode')?.value).toUpperCase().replace(/[^A-Z0-9]/g,'');
+  const code=clean(codeArg||$('pcode')?.value).toUpperCase().replace(/[^A-Z0-9]/g,'');
   if(code.length!==5)return friendCard('Codes are 5 letters and numbers. Check the code and try again.');
   show(`<h3>Joining ${esc(code)}…</h3><p>Connecting to your friend.</p>`);
   let room;try{room=(await openRoom(code,false)).r}catch(e){return friendCard('Couldn’t connect ('+(e&&e.type||'connection error')+'). Check your internet connection and try again.')}
@@ -611,7 +626,8 @@ function leaveGame(){
   document.body.classList.remove('mp');if(prevMode){setMode(prevMode,true);prevMode=null}
   if(mp){try{mp.room.leave()}catch(e){}}
   mp=null;names.you='You';names.ai='Coach Pip';$('bLeave').hidden=true;
-  st.phase='intro';st.sc={you:0,ai:0};st.server='you';st.points=0;ball.live=false;setNames();introCard();
+  st.phase='intro';st.sc={you:0,ai:0};st.server='you';st.points=0;ball.live=false;setNames();
+  if(linkCode()){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}pendingCode=null;introCard();
 }
 function peerOf(role){return mp.room.peers().find(p=>!p.sameTab&&p.presence&&p.presence.r===role&&p.presence.c===mp.code&&(role!=='g'||!mp.peer||p.peer===mp.peer))}
 function hostTick(dt,g){
@@ -1078,7 +1094,7 @@ const ro=new ResizeObserver(()=>resize());ro.observe($('left'));ro.observe(wrap)
 
 /* ---------- input ---------- */
 addEventListener('keydown',e=>{
-  if(e.target.tagName==='INPUT'){if(e.key==='Enter'){const a=e.target.id==='pcode'?'join':'start';ov.querySelector(`[data-a=${a}]`)?.click()}return}
+  if(e.target.tagName==='INPUT'){if(e.key==='Enter'){const a=e.target.id==='pcode'?'join':pendingCode?'joinlink':'start';ov.querySelector(`[data-a=${a}]`)?.click()}return}
   if(e.target.tagName==='BUTTON'&&(e.key===' '||e.key==='Enter'))return;
   const k=e.key.length===1?e.key.toLowerCase():e.key;
   if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();
@@ -1126,7 +1142,8 @@ function boot(d){
   renderRules();resize();board();
   const resume=d.sc&&(d.sc.you||d.sc.ai);
   if(resume){st.sc={you:d.sc.you|0,ai:d.sc.ai|0};st.server=d.server==='ai'?'ai':'you'}
-  introCard();
+  if(linkCode())inviteCard(linkCode());else introCard();
+  addEventListener('hashchange',()=>{const c=linkCode();if(c&&!mp)inviteCard(c)});
   try{const u=window.claude?.use?.('room');if(u)u.then(r=>{roomNS=r||null;liveStatus()},()=>{roomNS=null;liveStatus()});else roomNS=null}catch(e){roomNS=null}
   requestAnimationFrame(frame);
 }
