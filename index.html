@@ -129,6 +129,7 @@ kbd{font:600 13px Barlow,sans-serif;border:1px solid rgba(255,255,255,.35);borde
         <button class="tg" id="bHelp" aria-expanded="false" aria-controls="help">How to play</button>
         <button class="tg" id="bMusic" aria-pressed="true">Music on</button>
         <button class="tg" id="bSound" aria-pressed="true">Sound on</button>
+        <button class="tg" id="bAuto" aria-pressed="true" title="Your player runs to the ball by itself (Lesson mode)">Auto-move on</button>
         <button class="tg" id="bSpeed" title="Ball speed">Speed: Normal</button>
         <button class="tg" id="bPause">Pause</button>
         <button class="tg" id="bFull">Full screen</button>
@@ -158,7 +159,7 @@ kbd{font:600 13px Barlow,sans-serif;border:1px solid rgba(255,255,255,.35);borde
     <div class="dh"><h2>How to play</h2><button class="x" data-close="help" aria-label="Close help">×</button></div>
     <h3>Aim and move</h3><ul><li>Point at your opponent’s side: a white ring shows where your shot goes.</li><li>Point at your own side to move there. In Lesson mode you move automatically.</li><li>Keys: <kbd>←</kbd><kbd>↑</kbd><kbd>→</kbd><kbd>↓</kbd> or <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>.</li></ul>
     <h3>Hit</h3><ul><li>Left click <b>Drive</b>, right click <b>Dink</b>, middle click or Shift+click <b>Lob</b>.</li><li>Keys: <kbd>Space</kbd>/<kbd>J</kbd> Drive, <kbd>K</kbd> Dink, <kbd>L</kbd> Lob.</li><li>Click when the green <b>Hit now</b> label appears over your player.</li><li><b>Hold</b> the button for more power: the meter over your player fills up. Quick clicks are controlled, full power is fast but riskier.</li><li><b>Slice</b> (Ctrl+click or <kbd>Q</kbd>): stays low and skids after the bounce. Drives have topspin, so they dip.</li><li><b>Smash</b>: hit a high ball near you and it becomes an overhead smash automatically.</li><li><b>Speed</b> in the menu sets the overall ball speed.</li></ul>
-    <h3>Modes</h3><ul><li><b>Lesson</b>: slower ball, auto-movement, landing hints, and the coach stops illegal volleys.</li><li><b>Match</b>: full speed, you move yourself, every fault counts.</li></ul>
+    <h3>Modes</h3><ul><li><b>Lesson</b>: slower ball, auto-movement (turn it off with the <b>Auto-move</b> button), landing hints, and the coach stops illegal volleys.</li><li><b>Match</b>: full speed, you move yourself, every fault counts.</li></ul>
     <h3>Shortcuts</h3><ul><li><kbd>F</kbd> full screen, <kbd>P</kbd> pause, <kbd>R</kbd> rules, <kbd>H</kbd> this help.</li></ul>
   </aside>
 </main>
@@ -203,7 +204,7 @@ const gauss=()=>(Math.random()+Math.random()+Math.random()-1.5)*1.15;
 const other=w=>w==='you'?'ai':'you';
 const reach=()=>mode==='lesson'?1.3:REACH;
 let manualT=-9;
-let speedMul=1;const SPEEDS=[['Relaxed',.8],['Normal',1],['Fast',1.25]];
+let speedMul=1,autoMove=true;try{autoMove=localStorage.getItem('pb-auto')!=='off'}catch(e){}const SPEEDS=[['Relaxed',.8],['Normal',1],['Fast',1.25]];
 const pace=()=>(mode==='lesson'?.62:.92)*speedMul*(st.slow>0?.5:1);
 const isOut=p=>p.x<-R||p.x>W+R||p.y<-R||p.y>L+R;
 
@@ -527,7 +528,7 @@ function youUpdate(dt,g){
   let mx=(keys.ArrowRight||keys.d?1:0)-(keys.ArrowLeft||keys.a?1:0),my=(keys.ArrowDown||keys.s?1:0)-(keys.ArrowUp||keys.w?1:0);
   const sp=4.6*dt;
   if(mx||my)manualT=performance.now();
-  if(mode==='lesson'&&!(mx||my)&&performance.now()-manualT>700&&st.phase==='rally'&&ball.live&&st.last==='ai'){const q=youPlan();if(q){you.tx=q.x;you.ty=q.y}}
+  if(mode==='lesson'&&autoMove&&!(mx||my)&&performance.now()-manualT>700&&st.phase==='rally'&&ball.live&&st.last==='ai'){const q=youPlan();if(q){you.tx=q.x;you.ty=q.y}}
   let wx=0,wy=0;const VMAX=4.8;
   if(mx||my){you.tx=null;const l=Math.hypot(mx,my);wx=mx/l*VMAX;wy=my/l*VMAX}
   else if(you.tx!=null){const dx=you.tx-you.x,dy=you.ty-you.y,d=Math.hypot(dx,dy);if(d>.03){const v=Math.min(VMAX,d*6);wx=dx/d*v;wy=dy/d*v}}
@@ -1156,7 +1157,7 @@ cv.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')you.aim=null})
 cv.addEventListener('mousedown',e=>{if(e.button===1)e.preventDefault()});
 addEventListener('pointerup',e=>{down=false;if(e.pointerType==='mouse')release()});addEventListener('blur',release);
 [['bDrive','drive'],['bDink','dink'],['bLob','lob'],['bSlice','slice']].forEach(([id,k])=>{const b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();press(k)});['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,release));b.addEventListener('click',e=>{if(e.detail===0){press(k);release()}})});
-function setMode(m,quiet){if(isGuest()&&!quiet)return;mode=m;$('mLesson').setAttribute('aria-pressed',m==='lesson');$('mMatch').setAttribute('aria-pressed',m==='match');
+function setMode(m,quiet){if(isGuest()&&!quiet)return;mode=m;$('bAuto').hidden=m!=='lesson';$('mLesson').setAttribute('aria-pressed',m==='lesson');$('mMatch').setAttribute('aria-pressed',m==='match');
   if(!quiet&&st.phase!=='intro')say(m==='lesson'?'Lesson mode: you run to the ball automatically, so just click to hit. Slower ball, landing hints, and I’ll stop illegal volleys.':'Match mode: full speed, and every fault counts. Good luck!')}
 $('mLesson').addEventListener('click',()=>setMode('lesson'));
 $('mMatch').addEventListener('click',()=>setMode('match'));
@@ -1170,6 +1171,9 @@ function drawer(id,open){const d=$(id),o=open==null?!d.classList.contains('open'
 $('bMenu').addEventListener('click',e=>{const o=$('tools').classList.toggle('open');e.currentTarget.setAttribute('aria-expanded',o);e.currentTarget.textContent=o?'Close':'Menu'});
 $('bRules').addEventListener('click',()=>drawer('rules'));$('bHelp').addEventListener('click',()=>drawer('help'));
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>drawer(b.dataset.close,false)));
+function setAuto(v){autoMove=v;const b=$('bAuto');b.setAttribute('aria-pressed',v);b.textContent=v?'Auto-move on':'Auto-move off';try{localStorage.setItem('pb-auto',v?'on':'off')}catch(e){}}
+$('bAuto').addEventListener('click',()=>{setAuto(!autoMove);if(!autoMove)you.tx=null;if(st.phase!=='intro'&&!mp)say(autoMove?'Auto-move is on: your player runs to the ball, you just time the hits.':'Auto-move is off: move with the mouse on your side of the court, or the arrow keys / WASD.',null,true)});
+setTimeout(()=>setAuto(autoMove),0);
 $('bSpeed').addEventListener('click',()=>{if(isGuest())return;const i=(SPEEDS.findIndex(s=>s[1]===speedMul)+1)%SPEEDS.length;setSpeed(SPEEDS[i][1])});
 function setSpeed(v){speedMul=v;const s=SPEEDS.find(s=>s[1]===v)||SPEEDS[1];$('bSpeed').textContent='Speed: '+s[0]}
 function togglePause(){if(st.phase==='intro'||mp)return;paused=!paused;$('bPause').textContent=paused?'Resume':'Pause'}
