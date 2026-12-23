@@ -193,6 +193,7 @@ kbd{font:600 13px Barlow,sans-serif;border:1px solid rgba(255,255,255,.35);borde
 </main>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
 <script>
 {
 const W=6.1,L=13.41,NET=L/2,K=2.134,NH=0.86,MX=1.6,MY=2.0,G=9.8,R=0.037,KA=NET-K,KY=NET+K,AIS=3.4,REACH=0.95;
@@ -701,7 +702,7 @@ async function joinGame(codeArg){
   if(code.length!==5)return friendCard('Codes are 5 letters and numbers. Check the code and try again.');
   show(`<h3>Joining ${esc(code)}…</h3><p>Connecting to your friend.</p>`);
   let room;try{room=(await openRoom(code,false)).r}catch(e){return friendCard('Couldn’t connect ('+(e&&e.type||'connection error')+'). Check your internet connection and try again.')}
-  enterPlay();document.body.classList.add('guest');mp={role:'guest',code,room,sent:0,arm:0,next:0,lastS:null,lastSay:'',cardQ:null,tA:{x:W/2,y:-.3},ovKind:'wait',since:performance.now()};
+  enterPlay();document.body.classList.add('guest');mp={role:'guest',code,room,sent:0,arm:0,next:0,lastS:null,lastSay:'',cardQ:null,tA:{x:W/2,y:-.3},ovKind:'wait',since:performance.now()};refreshChars();
   names.you=myName||'Player 2';names.ai='Host';setNames();$('bLeave').hidden=false;
   room.presence({r:'g',n:names.you,c:code,a:0,nx:0,k:'drive',p:[W/2,-.3]}).catch(e=>say('Live connection problem: '+(e&&e.code||'unknown')+'. Make sure you’re signed in to Claude.',null,true));
   st.phase='intro';
@@ -710,9 +711,9 @@ async function joinGame(codeArg){
 let prevMode=null;
 function enterPlay(){if(prevMode==null)prevMode=mode;setMode('match',true);document.body.classList.add('mp');msgQ.length=0}
 function leaveGame(){
-  document.body.classList.remove('mp','guest');if(oppHand!=='right'||oppPad!==PADDLES[0]){oppHand='right';oppPad=PADDLES[0];rebuild('ai')}if(prevMode){setMode(prevMode,true);prevMode=null}
+  const wasGuest=isGuest();document.body.classList.remove('mp','guest');if(oppHand!=='right'||oppPad!==PADDLES[0]){oppHand='right';oppPad=PADDLES[0];rebuild('ai')}if(prevMode){setMode(prevMode,true);prevMode=null}
   if(mp){try{mp.room.leave()}catch(e){}}
-  mp=null;names.you='You';names.ai='Coach Pip';$('bLeave').hidden=true;
+  mp=null;if(wasGuest)refreshChars();names.you='You';names.ai='Coach Pip';$('bLeave').hidden=true;
   st.phase='intro';st.sc={you:0,ai:0};st.server='you';st.points=0;ball.live=false;setNames();
   if(linkCode()){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}pendingCode=null;introCard();
 }
@@ -930,8 +931,8 @@ function buildScene(){
   buildNet();buildFence();buildSurroundings();
   const csT=tex(64,64,(g,w,h)=>{const r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'rgba(0,0,0,.6)');r.addColorStop(.6,'rgba(0,0,0,.25)');r.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=r;g.fillRect(0,0,w,h)});
   [0,1].forEach(i=>{const c=add(new T.PlaneGeometry(.95,.95),new T.MeshBasicMaterial({map:csT,transparent:true,depthWrite:false,opacity:.55}),0,.005,0,null,false);c.rotation.x=-Math.PI/2;(i?plSh:plSh).push(c)});
-  youM=makePlayer({...YOU_OPTS,left:HAND==='left',pad:PAD});
-  aiM=makePlayer({...AI_OPTS});
+  youM=makePlayer({...YOU_OPTS,left:HAND==='left',pad:PAD});attachChar(youM,charFor('you'));
+  aiM=makePlayer({...AI_OPTS});attachChar(aiM,charFor('ai'));
   // ball
   ballM=add(new T.SphereGeometry(.065,24,18),std('#ffffff',.55,{map:tex(128,64,(g,w,h)=>{g.fillStyle='#e2f23a';g.fillRect(0,0,w,h);g.fillStyle='#b9c81f';for(let i=0;i<14;i++){g.beginPath();g.arc((i*37)%w,10+((i*23)%44),4.5,0,7);g.fill()}})}),0,1,0);
   ballSh=add(new T.PlaneGeometry(.42,.42),new T.MeshBasicMaterial({map:tex(64,64,(g,w,h)=>{const r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'rgba(0,0,0,.75)');r.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=r;g.fillRect(0,0,w,h)}),transparent:true,depthWrite:false}),0,.006,0,null,false);ballSh.rotation.x=-Math.PI/2;
@@ -1089,7 +1090,33 @@ const YOU_OPTS={skin:'#d9a580',shirt:'#ff6a4d',panel:'#e0533a',trim:'#ffffff',pr
 const AI_OPTS={skin:'#b47e58',shirt:'#f5f5f2',panel:'#24345a',trim:'#24345a',print:'#24345a',back:'Coach',backSize:54,chest:'PIP',shorts:'#24345a',accent:'#ff6a4d',hair:'#2a1a10',lip:'#9a5446',eye:'#3b2616',cap:'#16191e',paddle:'#ff6a4d',paddleAccent:'#14171c',watch:true,sleeve:true};
 function rebuild(which){if(!scene)return;const old=which==='you'?youM:aiM;scene.remove(old.g);
   const m=which==='you'?makePlayer({...YOU_OPTS,left:HAND==='left',pad:PAD}):makePlayer({...AI_OPTS,...(mp?{left:oppHand==='left',pad:oppPad,paddle:null,paddleAccent:null}:{})});
-  if(which==='you')youM=m;else aiM=m}
+  if(which==='you')youM=m;else aiM=m;attachChar(m,charFor(which))}
+function refreshChars(){rebuild('you');rebuild('ai')}
+// ---- scanned characters: Kianoosh and Adrian, rigged to the same skeleton the game animates
+// host / solo player is Kianoosh, the opponent is Adrian (a friend who joins plays as Adrian)
+const charFor=w=>(w==='you')!==isGuest()?'kianoosh':'adrian';
+const CHAR_BUF={},CHAR_INFO={kianoosh:{pelvisY:.47,legK:.453,hand:-.075},adrian:{pelvisY:.58,legK:.572,hand:-.05}};
+function charBuf(name){return CHAR_BUF[name]||(CHAR_BUF[name]=fetch(name+'.glb').then(r=>{if(!r.ok)throw new Error(r.status);return r.arrayBuffer()}))}
+function attachChar(m,name){
+  if(!T.GLTFLoader)return;
+  charBuf(name).then(buf=>new T.GLTFLoader().parse(buf.slice(0),'',gl=>{
+    if(m.char||(m!==youM&&m!==aiM))return;
+    const root=gl.scene,B={};let body=null;
+    root.traverse(o=>{if(o.isBone)B[o.name]=o;if(o.isSkinnedMesh){body=o;o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false;
+      const mt=o.material;mt.roughness=.78;mt.metalness=0;mt.envMapIntensity=.55;if(mt.map){mt.map.anisotropy=8}}});
+    if(!body||!B.pelvis)return;
+    // hide the old built-in body, keep only the paddle
+    m.g.traverse(o=>{if(o.isMesh){let p=o,inPad=false;while(p){if(p===m.pg){inPad=true;break}p=p.parent}if(!inPad)o.visible=false}});
+    const S=sd=>sd<0?'R':'L',map=[[m.pelvis,B.pelvis],[m.spine,B.spine],[m.chest,B.chest],[m.head,B.head]];
+    [m.R,m.L].forEach(a=>{const s=S(a.sd);map.push([a.sh,B['sh'+s]],[a.el,B['el'+s]],[a.wr,B['wr'+s]])});
+    m.legs.forEach((l,i)=>{const s=i?'L':'R';map.push([l.hip,B['hip'+s]],[l.knee,B['knee'+s]],[l.ank,B['ank'+s]])});
+    const info=CHAR_INFO[name];B['wr'+S(m.R.sd)].add(m.pg);m.pg.position.set(0,info.hand,0);
+    m.g.add(root);m.char={root,map,B,info,name};syncChar(m);
+  },e=>console.warn('character',name,e))).catch(e=>console.warn('character',name,e));
+}
+function syncChar(m){const c=m.char;if(!c)return;
+  for(const [j,b] of c.map)b.quaternion.copy(j.quaternion);
+  c.B.pelvis.position.set(m.pelvis.position.x*c.info.legK,c.info.pelvisY+(m.pelvis.position.y-.977)*c.info.legK,m.pelvis.position.z*c.info.legK)}
 function makePlayer(o){
   const g=new T.Group();SKB=SKB||noiseTex(256,40,3);KNB=KNB||knitBump();HRB=HRB||noiseTex(128,90,2,(gg,w,h)=>{for(let x=0;x<w;x+=2){gg.fillStyle=`rgb(${90+Math.random()*80|0},${90+Math.random()*80|0},${90+Math.random()*80|0})`;gg.fillRect(x,0,1,h)}});
   const skinBase=new T.Color(o.skin);
@@ -1212,7 +1239,7 @@ function makePlayer(o){
     const tw=add(new T.BoxGeometry(.13,.27,.012),std('#ffffff',.95,{map:tex(32,64,(gg,w,hh)=>{gg.fillStyle='#f4f4f1';gg.fillRect(0,0,w,hh);gg.fillStyle='#ff6a4d';gg.fillRect(0,hh*.82,w,hh*.06);grain(gg,w,hh,30)})}),-.165,-.14,-.03,pelvis);tw.rotation.y=Math.PI/2;tw.rotation.z=-.08;tw.scale.set(.75,.85,1);
   }
   scene.add(g);
-  return{g,pelvis,spine,chest,head,eyes,legs,R,L:Lf,pm:face,ph:0,lx:null,ly:null,vx:0,vy:0,yaw:0,t:Math.random()*10,blink:2+Math.random()*3};
+  return{g,pg,pelvis,spine,chest,head,eyes,legs,R,L:Lf,pm:face,ph:0,lx:null,ly:null,vx:0,vy:0,yaw:0,t:Math.random()*10,blink:2+Math.random()*3};
 }
 function animPlayer(m,p,dt,me){
   m.g.position.copy(V(p.x,p.y,0));
@@ -1266,6 +1293,7 @@ function animPlayer(m,p,dt,me){
   m.joints.forEach((j,ji)=>{const k=ji>=8?legK:ji>=3?fast:1-Math.exp(-dt*10),s=j.userData.sm||(j.userData.sm={x:j.rotation.x,y:j.rotation.y,z:j.rotation.z});
     s.x+=(j.rotation.x-s.x)*k;s.y+=(j.rotation.y-s.y)*k;s.z+=(j.rotation.z-s.z)*k;j.rotation.set(s.x,s.y,s.z)});
   {const py=m.pelvis.userData.py??m.pelvis.position.y;m.pelvis.userData.py=py+(m.pelvis.position.y-py)*(1-Math.exp(-dt*18));m.pelvis.position.y=m.pelvis.userData.py}
+  syncChar(m);
   m.blink-=dt;const cl=m.blink<0?Math.max(.12,Math.abs(m.blink+.06)/.06):1;if(m.blink<-.12)m.blink=2.5+Math.random()*3.5;m.eyes.forEach(e=>e.scale.y=cl);
 }
 const tags={};
